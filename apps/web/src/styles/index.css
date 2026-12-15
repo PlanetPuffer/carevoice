@@ -1,0 +1,48 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --ink: #0B2236;
+    --ink-raised: #132E45;
+    --primary: #0E7C7B;
+    --primary-hover: #0B6A69;
+    --primary-soft: #E3F3F1;
+    /* --primary on --primary-soft is under 4.5:1, so text on soft fills uses this. */
+    --primary-strong: #0B6463;
+    --accent: #4FD1B5;
+    --surface: #F7F7F4;
+    --card: #FFFFFF;
+    --warn: #E4572E;
+    /* --warn is under 4.5:1 on white; small error text uses the darker shade. */
+    --warn-ink: #C2421B;
+    --warn-soft: #FDEEE9;
+    --muted: #5B6B79;
+    --border: #E4E7E3;
+    --radius: 12px;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-surface font-sans text-ink antialiased;
+    font-feature-settings: "cv11", "ss01";
+  }
+
+  :focus-visible {
+    @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-surface;
+  }
+}
+
+@layer utilities {
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+}
