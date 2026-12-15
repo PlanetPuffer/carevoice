@@ -204,5 +204,205 @@
       "end": 163.4,
       "text": "Thank you for being thorough."
     }
-  ]
+  ],
+  "notes": {
+    "chief_complaint": {
+      "text": "Full head-to-toe assessment. Lower back pain about 3 out of 10.",
+      "evidence": [
+        0,
+        5
+      ]
+    },
+    "history": {
+      "text": "Reports lower back pain (3 out of 10), a flutter earlier this morning, and left ankle swelling noticed yesterday that the patient put down to sitting a lot.",
+      "evidence": [
+        5,
+        11,
+        23
+      ]
+    },
+    "findings": {
+      "text": "Alert and oriented. Pupils equal and reactive; no scalp tenderness or neck swelling. Heart rate 76, regular, no murmurs. Lungs clear, respiratory rate 16, oxygen saturation 97% on room air. Abdomen soft, non-tender, bowel sounds active. Strength 5/5 on both sides. Mild left ankle swelling, 1+ pitting; pedal pulses strong. Skin warm and dry. Lower back tender on the left.",
+      "evidence": [
+        4,
+        6,
+        10,
+        14,
+        18,
+        22,
+        24,
+        26
+      ]
+    },
+    "assessment": {
+      "text": "Findings normal in most systems. Abnormal findings: mild left ankle swelling with 1+ pitting, and left-sided lower back tenderness. Patient reported a flutter earlier this morning.",
+      "evidence": [
+        6,
+        10,
+        11,
+        14,
+        18,
+        22,
+        24,
+        26
+      ]
+    },
+    "plan": {
+      "text": "- Update the care plan\n- Let the doctor know the findings",
+      "evidence": [
+        26
+      ]
+    },
+    "follow_up": {
+      "notMentioned": true
+    },
+    "subjective": {
+      "text": "Lower back pain about 3 out of 10. A flutter earlier this morning. Left ankle swelling noticed yesterday. No nausea; last bowel movement yesterday morning.",
+      "evidence": [
+        5,
+        11,
+        17,
+        23
+      ]
+    },
+    "objective": {
+      "text": "Alert and oriented. Pupils equal and reactive. Heart rate 76, regular, no murmurs. Respiratory rate 16, oxygen saturation 97% on room air, lungs clear. Abdomen soft and non-tender. Strength 5/5 on both sides. Left ankle swelling, 1+ pitting; pedal pulses strong. Lower back tender on the left.",
+      "evidence": [
+        4,
+        6,
+        10,
+        14,
+        18,
+        22,
+        24,
+        26
+      ]
+    },
+    "data": {
+      "text": "Lower back pain 3 out of 10, a flutter earlier this morning and left ankle swelling. Heart rate 76, respiratory rate 16, oxygen saturation 97% on room air. Lower back tender on the left; left ankle 1+ pitting.",
+      "evidence": [
+        5,
+        10,
+        11,
+        14,
+        22,
+        26
+      ]
+    },
+    "action": {
+      "text": "- Head-to-toe assessment completed\n- Care plan to be updated\n- Doctor to be informed",
+      "evidence": [
+        0,
+        26
+      ]
+    },
+    "response": {
+      "notMentioned": true
+    },
+    "neurological": {
+      "text": "Alert and oriented; gave correct name and date. Pupils equal and reactive to light. Strength equal on both sides, 5 out of 5.",
+      "evidence": [
+        2,
+        3,
+        4,
+        6,
+        22
+      ]
+    },
+    "heent": {
+      "text": "Pupils equal and reactive to light. No scalp tenderness and no neck swelling. Mucous membranes moist and pink, no sores. Throat clear.",
+      "evidence": [
+        6,
+        8,
+        10
+      ]
+    },
+    "respiratory": {
+      "text": "Breath sounds clear in all lobes, no wheezing. Respiratory rate 16, oxygen saturation 97% on room air.",
+      "evidence": [
+        14
+      ]
+    },
+    "cardiac": {
+      "text": "Regular rhythm, no murmurs, heart rate 76. Patient reported a flutter earlier this morning; noted.",
+      "evidence": [
+        10,
+        11,
+        12
+      ]
+    },
+    "peripheral_vascular": {
+      "text": "Mild swelling around the left ankle, 1+ pitting, which the patient noticed yesterday. Pedal pulses strong.",
+      "evidence": [
+        22,
+        23,
+        24
+      ]
+    },
+    "integumentary": {
+      "text": "Skin warm and dry. No redness or open areas on the back.",
+      "evidence": [
+        24,
+        26
+      ]
+    },
+    "musculoskeletal": {
+      "text": "Strength equal on both sides, 5 out of 5. Lower back pain about 3 out of 10, with tenderness on the left side.",
+      "evidence": [
+        5,
+        22,
+        26
+      ]
+    },
+    "gastrointestinal": {
+      "text": "No nausea. Last bowel movement yesterday morning. Abdomen soft and non-tender with active bowel sounds in all four quadrants.",
+      "evidence": [
+        16,
+        17,
+        18,
+        19
+      ]
+    },
+    "genitourinary": {
+      "notMentioned": true
+    },
+    "sleep_rest": {
+      "notMentioned": true
+    },
+    "psychosocial": {
+      "notMentioned": true
+    },
+    "what_we_discussed": {
+      "text": "We did a full check from head to toe. We looked at how alert you are, your head and neck, heart, lungs, belly, arms, legs, skin and back.",
+      "evidence": [
+        0,
+        2,
+        6,
+        10,
+        14,
+        18,
+        22,
+        26
+      ]
+    },
+    "your_diagnosis": {
+      "text": "Most of your check looked healthy. Your left ankle is a little swollen, and the left side of your lower back is sore when pressed. We have noted both and will tell the doctor.",
+      "evidence": [
+        22,
+        26
+      ]
+    },
+    "your_medications": {
+      "notMentioned": true
+    },
+    "what_to_do_next": {
+      "text": "- We will update your care plan.\n- We will tell the doctor about your ankle and your back.",
+      "evidence": [
+        26
+      ]
+    },
+    "when_to_get_help": {
+      "notMentioned": true
+    }
+  }
 }

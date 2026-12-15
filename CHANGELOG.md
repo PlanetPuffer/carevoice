@@ -38,6 +38,7 @@ All notable changes to this project are documented here. The format follows
 - Web: if a screen's code cannot load after an update, the page says CareVoice was updated and offers a reload.
 
 ### Changed
+- API: demo mode writes realistic clinical notes for the sample visits instead of pasted transcript lines.
 - API: `POST /api/transcripts/{id}/swap-speakers` returns `409` once any report of the visit is signed, so the evidence a signed report cites cannot be relabelled. The web app hides "Swap speakers" on those visits.
 - Docker Compose: the API is no longer published to the host; reach it through the web service at `/api`.
 - API: `recordingCount` on encounters and the dashboard is now real, and the encounter `recordings` and `transcripts` lists are filled.

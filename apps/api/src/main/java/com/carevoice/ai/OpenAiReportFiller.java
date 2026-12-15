@@ -34,7 +34,8 @@ class OpenAiReportFiller implements ReportFiller {
     }
 
     @Override
-    public Map<String, FieldValue> fill(List<TemplateField> fields, List<TranscriptInput> transcripts) {
+    public Map<String, FieldValue> fill(List<TemplateField> fields, List<TranscriptInput> transcripts,
+            boolean builtInTemplate) {
         String content = client.complete(Prompts.SYSTEM, Prompts.user(fields, transcripts), schema(fields));
         JsonNode root = parse(content);
         Map<Long, Set<Integer>> citable = new HashMap<>();

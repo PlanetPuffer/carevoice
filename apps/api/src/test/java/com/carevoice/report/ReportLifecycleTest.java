@@ -2,6 +2,7 @@ package com.carevoice.report;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.Mockito.clearInvocations;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.times;
@@ -153,7 +154,7 @@ class ReportLifecycleTest extends IntegrationTest {
 
         ArgumentCaptor<List<TemplateField>> fields = ArgumentCaptor.forClass(List.class);
         ArgumentCaptor<List<TranscriptInput>> inputs = ArgumentCaptor.forClass(List.class);
-        verify(filler, times(2)).fill(fields.capture(), inputs.capture());
+        verify(filler, times(2)).fill(fields.capture(), inputs.capture(), anyBoolean());
         assertThat(fields.getAllValues().get(0)).extracting(TemplateField::key).containsExactly("plan");
         assertThat(fields.getAllValues().get(1)).extracting(TemplateField::key)
                 .containsExactly("chief_complaint", "plan", "zebra_quantum");
@@ -167,7 +168,7 @@ class ReportLifecycleTest extends IntegrationTest {
         Draft d = draft();
         JsonNode before = report(d);
         doThrow(new UpstreamException("The AI service could not complete the request; try again", null))
-                .when(filler).fill(any(), any());
+                .when(filler).fill(any(), any(), anyBoolean());
 
         act(d, "/fields/plan/regenerate").andExpect(status().isBadGateway());
         act(d, "/regenerate").andExpect(status().isBadGateway());

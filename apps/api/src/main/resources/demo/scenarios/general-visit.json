@@ -212,5 +212,193 @@
       "end": 156.8,
       "text": "Thank you, doctor."
     }
-  ]
+  ],
+  "notes": {
+    "chief_complaint": {
+      "text": "Feeling run down for a few weeks; here for a general check-up.",
+      "evidence": [
+        1
+      ]
+    },
+    "history": {
+      "text": "Run down for a few weeks. Falls asleep fine but wakes around 3 am and cannot get back to sleep, for about a month, starting when work got busy. Appetite fine; may have gained a couple of pounds. Occasional afternoon headaches and forgetting small things at work. Takes a daily multivitamin and ibuprofen about twice a week for headaches. Penicillin causes a rash. Two to three coffees a day and a glass of wine on weekends. A bit anxious about deadlines, still functioning.",
+      "evidence": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11,
+        13,
+        15,
+        17,
+        19
+      ]
+    },
+    "findings": {
+      "text": "Blood pressure 130/84, a little higher than ideal. Heart sounds normal and lungs clear.",
+      "evidence": [
+        22
+      ]
+    },
+    "assessment": {
+      "text": "Tiredness and early-morning waking for about a month, starting when work got busy, with mild anxiety about deadlines. Blood pressure slightly raised at 130/84. Bloodwork ordered to check thyroid, iron and blood sugar.",
+      "evidence": [
+        1,
+        3,
+        5,
+        19,
+        22,
+        24
+      ]
+    },
+    "plan": {
+      "text": "- Bloodwork for thyroid, iron and blood sugar\n- Recheck blood pressure in a few weeks\n- Cut caffeine after noon\n- Keep a regular bedtime\n- Limit ibuprofen",
+      "evidence": [
+        24,
+        26
+      ]
+    },
+    "follow_up": {
+      "text": "Follow-up in four weeks to review the results and recheck blood pressure.",
+      "evidence": [
+        24,
+        28
+      ]
+    },
+    "subjective": {
+      "text": "Run down for a few weeks. Wakes around 3 am and cannot get back to sleep, for about a month since work got busy. Appetite fine, possible small weight gain. Occasional afternoon headaches and forgetfulness at work. Mildly anxious about deadlines. Takes a multivitamin and ibuprofen about twice a week. Penicillin allergy (rash).",
+      "evidence": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11,
+        13,
+        15,
+        19
+      ]
+    },
+    "objective": {
+      "text": "Blood pressure 130/84, a little higher than ideal. Heart sounds normal and lungs clear.",
+      "evidence": [
+        22
+      ]
+    },
+    "data": {
+      "text": "Run down for a few weeks with early waking, afternoon headaches and forgetfulness. Blood pressure 130/84; heart sounds normal; lungs clear.",
+      "evidence": [
+        1,
+        3,
+        9,
+        22
+      ]
+    },
+    "action": {
+      "text": "- Blood pressure checked; heart and lungs examined\n- Bloodwork ordered for thyroid, iron and blood sugar\n- Advised cutting caffeine after noon, keeping a regular bedtime and limiting ibuprofen",
+      "evidence": [
+        20,
+        22,
+        24,
+        26
+      ]
+    },
+    "response": {
+      "notMentioned": true
+    },
+    "neurological": {
+      "text": "Occasional afternoon headaches and forgetting small things at work.",
+      "evidence": [
+        9
+      ]
+    },
+    "heent": {
+      "notMentioned": true
+    },
+    "respiratory": {
+      "text": "Lungs clear.",
+      "evidence": [
+        22
+      ]
+    },
+    "cardiac": {
+      "text": "Heart sounds normal. Blood pressure 130/84.",
+      "evidence": [
+        22
+      ]
+    },
+    "peripheral_vascular": {
+      "notMentioned": true
+    },
+    "integumentary": {
+      "notMentioned": true
+    },
+    "musculoskeletal": {
+      "notMentioned": true
+    },
+    "gastrointestinal": {
+      "text": "Appetite fine.",
+      "evidence": [
+        7
+      ]
+    },
+    "genitourinary": {
+      "notMentioned": true
+    },
+    "sleep_rest": {
+      "text": "Falls asleep easily but wakes around 3 am and cannot get back to sleep, for about a month. Feels run down.",
+      "evidence": [
+        1,
+        3,
+        5
+      ]
+    },
+    "psychosocial": {
+      "text": "A bit anxious about deadlines, but able to function. Work has been busy. Two to three coffees a day; a glass of wine on weekends.",
+      "evidence": [
+        5,
+        17,
+        19
+      ]
+    },
+    "what_we_discussed": {
+      "text": "We talked about feeling run down, your sleep, your mood and your daily habits. We also checked your blood pressure and listened to your heart and lungs.",
+      "evidence": [
+        1,
+        3,
+        17,
+        19,
+        20,
+        22
+      ]
+    },
+    "your_diagnosis": {
+      "text": "We do not have a diagnosis yet. Your blood pressure is a little higher than we would like, but it is not a worry yet. Your heart and lungs sound healthy. Blood tests will check your thyroid, iron and blood sugar.",
+      "evidence": [
+        22,
+        24
+      ]
+    },
+    "your_medications": {
+      "text": "- Multivitamin: you take this every day.\n- Ibuprofen: you take it about twice a week for headaches. Try to take less.\n- Penicillin: you are allergic to it. It gives you a rash.",
+      "evidence": [
+        11,
+        13,
+        15,
+        26
+      ]
+    },
+    "what_to_do_next": {
+      "text": "- Have blood tests for your thyroid, iron and blood sugar.\n- Cut back on caffeine after noon.\n- Go to bed at the same time each night.\n- Use less ibuprofen.\n- Come back in four weeks to go over your results and check your blood pressure again.",
+      "evidence": [
+        24,
+        26,
+        28
+      ]
+    },
+    "when_to_get_help": {
+      "notMentioned": true
+    }
+  }
 }

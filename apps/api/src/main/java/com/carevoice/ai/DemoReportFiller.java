@@ -1,5 +1,8 @@
 package com.carevoice.ai;
 
+import com.carevoice.demo.DemoScenarios;
+import com.carevoice.demo.DemoScenarios.Note;
+import com.carevoice.demo.DemoScenarios.Scenario;
 import com.carevoice.report.EvidenceRef;
 import com.carevoice.report.FieldValue;
 import com.carevoice.template.TemplateField;
@@ -11,11 +14,15 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
-/** Offline stand-in for the AI filler: picks the lines that best match each field's keywords. */
+/**
+ * Offline stand-in for the AI filler. Transcripts copied from a demo scenario get that scenario's curated notes;
+ * anything else falls back to the lines that best match each field's keywords.
+ */
 public class DemoReportFiller implements ReportFiller {
 
     private static final int MAX_LINES = 3;
@@ -74,6 +81,12 @@ public class DemoReportFiller implements ReportFiller {
             Map.entry("when_to_get_help", List.of("emergency", "worse", "call", "urgent", "if you", "fever",
                     "can't breathe", "chest pain")));
 
+    private final DemoScenarios scenarios;
+
+    public DemoReportFiller(DemoScenarios scenarios) {
+        this.scenarios = scenarios;
+    }
+
     private record Candidate(long transcriptId, Utterance utterance, int order, int score) {}
 
     /** Built-in fields use a curated list; uploaded fields fall back to words from their label. */
@@ -88,13 +101,43 @@ public class DemoReportFiller implements ReportFiller {
                 .toList();
     }
 
+    /** For a built-in template the first transcript that matches a scenario supplies the curated notes. */
     @Override
-    public Map<String, FieldValue> fill(List<TemplateField> fields, List<TranscriptInput> transcripts) {
+    public Map<String, FieldValue> fill(List<TemplateField> fields, List<TranscriptInput> transcripts,
+            boolean builtInTemplate) {
+        Optional<Curated> curated = builtInTemplate ? curatedSource(transcripts) : Optional.empty();
         Map<String, FieldValue> values = new LinkedHashMap<>();
         for (TemplateField field : fields) {
-            values.put(field.key(), valueFor(field, transcripts));
+            values.put(field.key(), curated.flatMap(c -> c.valueFor(field.key()))
+                    .orElseGet(() -> valueFor(field, transcripts)));
         }
         return values;
+    }
+
+    private record Curated(long transcriptId, Scenario scenario) {
+
+        Optional<FieldValue> valueFor(String fieldKey) {
+            Note note = scenario.notes().get(fieldKey);
+            if (note == null) {
+                return Optional.empty();
+            }
+            if (note.notMentioned()) {
+                return Optional.of(FieldValue.missing());
+            }
+            List<EvidenceRef> evidence = note.evidence().stream()
+                    .map(index -> new EvidenceRef(transcriptId, index)).toList();
+            return Optional.of(FieldValue.of(note.text(), evidence));
+        }
+    }
+
+    private Optional<Curated> curatedSource(List<TranscriptInput> transcripts) {
+        for (TranscriptInput transcript : transcripts) {
+            Optional<Scenario> scenario = scenarios.match(transcript.utterances());
+            if (scenario.isPresent()) {
+                return Optional.of(new Curated(transcript.transcriptId(), scenario.get()));
+            }
+        }
+        return Optional.empty();
     }
 
     private static FieldValue valueFor(TemplateField field, List<TranscriptInput> transcripts) {

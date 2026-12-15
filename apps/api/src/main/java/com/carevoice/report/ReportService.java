@@ -70,7 +70,8 @@ public class ReportService {
     public Report generate(long encounterId, long templateId) {
         Encounter encounter = encounters.requireOwned(encounterId);
         Template template = templates.requireVisible(templateId);
-        Map<String, FieldValue> values = filler.fill(template.getFields(), readyTranscripts(encounter.getId()));
+        Map<String, FieldValue> values = filler.fill(template.getFields(), readyTranscripts(encounter.getId()),
+                template.isBuiltIn());
         return tx.execute(status -> {
             Report saved = reports.save(new Report(encounter.getDoctorId(), encounter.getPatientId(),
                     encounter.getId(), template.getId(), template.getName(), List.copyOf(template.getFields()), values,
@@ -98,7 +99,7 @@ public class ReportService {
         Report report = requireOwned(reportId);
         requireDraft(report);
         TemplateField field = requireField(report, key);
-        FieldValue fresh = filler.fill(List.of(field), readyTranscripts(report.getEncounterId()))
+        FieldValue fresh = filler.fill(List.of(field), readyTranscripts(report.getEncounterId()), templates.isBuiltIn(report.getTemplateId()))
                 .getOrDefault(key, FieldValue.missing());
         return tx.execute(status -> {
             Report locked = lockDraft(reportId);
@@ -111,7 +112,8 @@ public class ReportService {
     public ReportResponse regenerateAll(long reportId) {
         Report report = requireOwned(reportId);
         requireDraft(report);
-        Map<String, FieldValue> fresh = filler.fill(report.getFields(), readyTranscripts(report.getEncounterId()));
+        Map<String, FieldValue> fresh = filler.fill(report.getFields(), readyTranscripts(report.getEncounterId()),
+                templates.isBuiltIn(report.getTemplateId()));
         return tx.execute(status -> {
             Report locked = lockDraft(reportId);
             locked.regenerated(fresh, Instant.now());
