@@ -64,6 +64,8 @@ class CrossDoctorIsolationTest extends IntegrationTest {
                 Arguments.of(HttpMethod.POST, "/api/reports/{reportId}/regenerate", null),
                 Arguments.of(HttpMethod.POST, "/api/reports/{reportId}/sign", null),
                 Arguments.of(HttpMethod.GET, "/api/reports/{reportId}/audit", null),
+                Arguments.of(HttpMethod.GET, "/api/reports/{reportId}/export?format=pdf", null),
+                Arguments.of(HttpMethod.GET, "/api/reports/{reportId}/export?format=docx", null),
                 Arguments.of(HttpMethod.PUT, "/api/templates/{templateId}",
                         Map.of("name", "Stolen", "fields",
                                 List.of(Map.of("key", "notes", "label", "Notes", "kind", "TEXT")))),
