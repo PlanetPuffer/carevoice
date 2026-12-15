@@ -2,27 +2,30 @@ import animate from "tailwindcss-animate";
 import defaultTheme from "tailwindcss/defaultTheme";
 import type { Config } from "tailwindcss";
 
+// Lets opacity modifiers such as bg-ink/5 work with the hex tokens in index.css.
+const token = (name: string) => `color-mix(in srgb, var(--${name}) calc(<alpha-value> * 100%), transparent)`;
+
 export default {
   content: ["./index.html", "./src/**/*.{ts,tsx}"],
   theme: {
     container: { center: true, padding: "2rem" },
     extend: {
       colors: {
-        ink: { DEFAULT: "var(--ink)", raised: "var(--ink-raised)" },
+        ink: { DEFAULT: token("ink"), raised: token("ink-raised") },
         primary: {
-          DEFAULT: "var(--primary)",
-          hover: "var(--primary-hover)",
-          soft: "var(--primary-soft)",
-          strong: "var(--primary-strong)",
+          DEFAULT: token("primary"),
+          hover: token("primary-hover"),
+          soft: token("primary-soft"),
+          strong: token("primary-strong"),
           foreground: "#FFFFFF",
         },
-        accent: "var(--accent)",
-        surface: "var(--surface)",
-        card: "var(--card)",
-        warn: { DEFAULT: "var(--warn)", ink: "var(--warn-ink)", soft: "var(--warn-soft)" },
-        muted: "var(--muted)",
-        border: "var(--border)",
-        ring: "var(--primary)",
+        accent: token("accent"),
+        surface: token("surface"),
+        card: token("card"),
+        warn: { DEFAULT: token("warn"), ink: token("warn-ink"), soft: token("warn-soft") },
+        muted: token("muted"),
+        border: token("border"),
+        ring: token("primary"),
       },
       borderRadius: {
         lg: "var(--radius)",
