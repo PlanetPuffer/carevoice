@@ -134,18 +134,23 @@ cd apps/api && ./mvnw spring-boot:run     # API on :8080
 cd apps/web && npm ci && npm run dev      # app on :5173, proxies /api
 ```
 
+The API reads the `MYSQL_*` and `JWT_SECRET` values from `.env` and needs a
+reachable database. It listens on port 8080, so stop the Compose stack first or
+set `APP_PORT` to another port (and `API_URL` for the web dev server).
+
 ## Tests
 
 ```sh
 cd apps/api && ./mvnw verify                                   # unit and integration tests on H2
-cd apps/web && npm run lint && npm run typecheck && npm test   # Vitest and Testing Library
+cd apps/web && npm run lint && npm run typecheck && npm test -- --run   # Vitest and Testing Library
 cd e2e && npm ci && npx playwright install chromium && npm test  # Playwright against the running stack
 ```
 
-The end-to-end tests expect the stack from the quick start to be running. They
+The end-to-end tests expect the stack from the quick start to be running in
+demo mode, so start it with no OpenAI or Deepgram keys. They
 cover the full visit flow (record, report, edit, regenerate, sign, export) and
 check that one doctor cannot open another doctor's records. `npm run screenshots`
-in `e2e` regenerates the images in `docs/screenshots`. CI runs all of the above
+in `e2e` regenerates the images in `docs/screenshots`. CI runs the tests
 on every pull request.
 
 ## Project structure
