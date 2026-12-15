@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-15
+
 ### Added
 - Monorepo combining the CareVoice hackathon frontend (`apps/web`) and backend (`apps/api`), with their original commit history.
 - API: doctor registration and login with JWT bearer tokens (`/api/auth`, `/api/me`).
@@ -57,3 +59,6 @@ All notable changes to this project are documented here. The format follows
 ### Removed
 - Web: the hackathon JavaScript client (`apps/web/client`), replaced by the new app.
 - Web: the unused Express sandbox server (`apps/web/server-sandbox`).
+
+[Unreleased]: https://github.com/PlanetPuffer/carevoice/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/PlanetPuffer/carevoice/releases/tag/v1.0.0
