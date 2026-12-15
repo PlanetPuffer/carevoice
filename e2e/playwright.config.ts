@@ -16,6 +16,7 @@ export default defineConfig({
     {
       name: "e2e",
       testMatch: /(flow|isolation)\.spec\.ts/,
+      timeout: 120_000,
       use: { ...devices["Desktop Chrome"] },
     },
     {

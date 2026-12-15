@@ -1,4 +1,4 @@
-import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
+import { expect, test, type APIRequestContext, type Locator, type Page } from "@playwright/test";
 import { execFileSync } from "node:child_process";
 import { mkdirSync, rmSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -19,15 +19,11 @@ async function findVisit(request: APIRequestContext, patientName: string, reason
   return { patientId: patient.id, encounterId: encounter.id, reportId: encounter.reports[0]?.id };
 }
 
-async function settle(page: Page) {
-  await page.getByRole("status", { name: /^Loading/ }).waitFor({ state: "detached" }).catch(() => {});
-  await page.waitForLoadState("networkidle");
-  await page.waitForTimeout(400);
-}
-
-async function shoot(page: Page, name: string) {
-  await settle(page);
-  await page.screenshot({ path: `${OUT}${name}.png` });
+async function shoot(page: Page, name: string, ready: Locator) {
+  await expect(ready).toBeVisible();
+  await expect(page.getByRole("status", { name: /^Loading/ })).toHaveCount(0);
+  await page.evaluate(() => document.fonts.ready);
+  await page.screenshot({ path: `${OUT}${name}.png`, animations: "disabled" });
 }
 
 test.beforeAll(() => mkdirSync(OUT, { recursive: true }));
@@ -35,12 +31,12 @@ test.beforeAll(() => mkdirSync(OUT, { recursive: true }));
 test("login", async ({ page }) => {
   await page.goto("/login");
   await page.getByRole("button", { name: /Use Dr\. Avery Chen/ }).click();
-  await shoot(page, "login");
+  await shoot(page, "login", page.getByRole("button", { name: /Use Dr\. Avery Chen/ }));
 });
 
 test("dashboard", async ({ page }) => {
   await signIn(page, DR_A);
-  await shoot(page, "dashboard");
+  await shoot(page, "dashboard", page.getByRole("heading", { name: "Drafts awaiting sign-off" }));
 });
 
 test("patient profile", async ({ page, request }) => {
@@ -48,7 +44,7 @@ test("patient profile", async ({ page, request }) => {
   await signIn(page, DR_A);
   await page.goto(`/patients/${patientId}`);
   await expect(page.getByRole("heading", { name: "Maria Santos" })).toBeVisible();
-  await shoot(page, "patient-profile");
+  await shoot(page, "patient-profile", page.getByRole("heading", { name: "Details" }));
 });
 
 test("recording and transcript", async ({ page, request }) => {
@@ -57,7 +53,7 @@ test("recording and transcript", async ({ page, request }) => {
   await page.goto(`/encounters/${encounterId}`);
   await expect(page.getByRole("heading", { name: /Cough and wheezing/ })).toBeVisible();
   await expect(page.getByRole("list", { name: /transcript/i })).toBeVisible();
-  await shoot(page, "recording");
+  await shoot(page, "recording", page.getByRole("button", { name: /^Doctor 0:00/ }));
 });
 
 test("report editor with a citation selected", async ({ page, request }) => {
@@ -67,7 +63,7 @@ test("report editor with a citation selected", async ({ page, request }) => {
   await expect(page.getByRole("heading", { name: "SOAP", level: 1 })).toBeVisible();
   await page.getByRole("article", { name: "Objective" }).getByRole("button", { name: /^Source 1 of/ }).click();
   await expect(page.getByRole("button", { name: /^Doctor 1:54/ })).toBeInViewport();
-  await shoot(page, "report-editor");
+  await shoot(page, "report-editor", page.getByRole("button", { name: /^Doctor 1:54/ }));
 });
 
 test("template upload", async ({ page }) => {
@@ -76,11 +72,11 @@ test("template upload", async ({ page }) => {
   await page.getByRole("button", { name: "Upload template" }).first().click();
   await page.getByTestId("template-file").setInputFiles(TEMPLATE_FIXTURE);
   await expect(page.getByText(/fields? found in/)).toBeVisible();
-  await shoot(page, "templates-upload");
+  await shoot(page, "templates-upload", page.getByRole("heading", { name: "Upload a template" }));
 });
 
 test("exported pdf", async ({ page, request }, testInfo) => {
-  const { reportId } = await findVisit(request, "Lena Fischer", "Physiotherapy");
+  const { reportId } = await findVisit(request, "Lena Fischer", "Tiredness, sleep");
   await signIn(page, DR_A);
   await page.goto(`/reports/${reportId}`);
   await page.getByRole("button", { name: "Export" }).click();
@@ -91,14 +87,14 @@ test("exported pdf", async ({ page, request }, testInfo) => {
   const pdf = testInfo.outputPath("report.pdf");
   await download.saveAs(pdf);
 
+  // Both renderers produce a 900px-wide page so the image does not depend on which tool is installed.
   const png = `${OUT}export-pdf.png`;
   try {
     const base = testInfo.outputPath("page");
-    execFileSync("pdftoppm", ["-png", "-r", "110", "-f", "1", "-l", "1", "-singlefile", pdf, base]);
+    execFileSync("pdftoppm", ["-png", "-f", "1", "-l", "1", "-scale-to-x", "900", "-scale-to-y", "-1", "-singlefile", pdf, base]);
     execFileSync("mv", [`${base}.png`, png]);
   } catch {
-    // macOS fallback when poppler is not installed
-    execFileSync("sips", ["-s", "format", "png", "--resampleHeightWidthMax", "1200", pdf, "--out", png]);
+    execFileSync("sips", ["-s", "format", "png", "--resampleWidth", "900", pdf, "--out", png]);
   }
   rmSync(pdf);
 });

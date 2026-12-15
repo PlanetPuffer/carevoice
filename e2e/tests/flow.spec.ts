@@ -41,8 +41,10 @@ test("a doctor takes a visit from recording to a signed, exported report", async
   await expect(page.getByText("Annual check-up, no new concerns.")).toBeVisible();
   await expect(page.getByText("Edited", { exact: true })).toBeVisible();
 
-  await page.getByRole("button", { name: "Regenerate History" }).click();
-  await expect(page.getByRole("button", { name: "Regenerate History" })).toBeEnabled();
+  await Promise.all([
+    page.waitForResponse((r) => r.url().includes("/fields/history/regenerate") && r.ok()),
+    page.getByRole("button", { name: "Regenerate History" }).click(),
+  ]);
 
   await page.getByRole("button", { name: "Sign report" }).click();
   const signDialog = page.getByRole("dialog", { name: "Sign this report?" });

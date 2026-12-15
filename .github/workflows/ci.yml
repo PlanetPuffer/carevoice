@@ -41,6 +41,7 @@ jobs:
 
   e2e:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - name: Start the stack in demo mode
@@ -69,6 +70,7 @@ jobs:
           cd e2e
           npm ci
           npx playwright install --with-deps chromium
+          npm run typecheck
       - name: Run end-to-end tests
         run: |
           set -a; . ./.env; set +a
