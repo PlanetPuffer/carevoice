@@ -64,7 +64,7 @@ class OpenAiReportFillerTest {
                 {"chief_complaint": {"text": "Cough for two weeks.", "evidence": [{"t": 7, "u": 1}], "not_mentioned": false},
                  "plan": {"text": "- Rest", "evidence": [{"t": 7, "u": 2}], "not_mentioned": false}}""");
 
-        Map<String, FieldValue> values = filler.fill(fields, transcripts);
+        Map<String, FieldValue> values = filler.fill(fields, transcripts, true);
 
         assertThat(values.get("chief_complaint")).isEqualTo(
                 new FieldValue("Cough for two weeks.", List.of(new EvidenceRef(TRANSCRIPT, 1)), false, false));
@@ -94,7 +94,7 @@ class OpenAiReportFillerTest {
         respondWithContent("""
                 {"chief_complaint": {"text": "Cough.", "evidence": [{"t": 7, "u": 1}], "not_mentioned": false}}""");
 
-        Map<String, FieldValue> values = filler.fill(fields, transcripts);
+        Map<String, FieldValue> values = filler.fill(fields, transcripts, true);
 
         assertThat(values.get("plan")).isEqualTo(FieldValue.missing());
         assertThat(values.get("chief_complaint").notMentioned()).isFalse();
@@ -104,7 +104,7 @@ class OpenAiReportFillerTest {
     void fill_malformedJson_allFieldsNotMentionedAndLogged() throws Exception {
         respondWithContent("this is { not json");
 
-        Map<String, FieldValue> values = filler.fill(fields, transcripts);
+        Map<String, FieldValue> values = filler.fill(fields, transcripts, true);
 
         assertThat(values).containsOnlyKeys("chief_complaint", "plan");
         assertThat(values.values()).allMatch(v -> v.notMentioned() && v.text().isEmpty() && v.evidence().isEmpty());
@@ -114,7 +114,7 @@ class OpenAiReportFillerTest {
     void fill_wrongShapeOfEnvelope_allFieldsNotMentioned() {
         server.enqueue(new MockResponse().setHeader("Content-Type", "application/json").setBody("{\"choices\": []}"));
 
-        assertThat(filler.fill(fields, transcripts).values()).allMatch(FieldValue::notMentioned);
+        assertThat(filler.fill(fields, transcripts, true).values()).allMatch(FieldValue::notMentioned);
     }
 
     @Test
@@ -124,7 +124,7 @@ class OpenAiReportFillerTest {
                     {"t": 7, "u": 1}, {"t": 7, "u": 99}, {"t": 8, "u": 0}, {"t": 7, "u": -1}], "not_mentioned": false},
                  "plan": {"text": "", "evidence": [{"t": 7, "u": 2}], "not_mentioned": true}}""");
 
-        Map<String, FieldValue> values = filler.fill(fields, transcripts);
+        Map<String, FieldValue> values = filler.fill(fields, transcripts, true);
 
         assertThat(values.get("chief_complaint").evidence()).containsExactly(new EvidenceRef(TRANSCRIPT, 1));
         assertThat(values.get("plan")).isEqualTo(FieldValue.missing());
@@ -136,7 +136,7 @@ class OpenAiReportFillerTest {
                 {"chief_complaint": {"text": "Cough.", "evidence": [], "not_mentioned": false},
                  "plan": {"text": "* Rest\\n\\n- fluids\\n\\u2022 Inhaler", "evidence": [{"t": 7, "u": 2}], "not_mentioned": false}}""");
 
-        Map<String, FieldValue> values = filler.fill(fields, transcripts);
+        Map<String, FieldValue> values = filler.fill(fields, transcripts, true);
 
         assertThat(values.get("plan").text()).isEqualTo("- Rest\n- fluids\n- Inhaler");
         assertThat(values.get("chief_complaint").text()).isEqualTo("Cough.");
@@ -146,6 +146,6 @@ class OpenAiReportFillerTest {
     void fill_providerError_isReportedNotHiddenAsNotMentioned() {
         server.enqueue(new MockResponse().setResponseCode(500).setBody("boom"));
 
-        assertThatThrownBy(() -> filler.fill(fields, transcripts)).isInstanceOf(UpstreamException.class);
+        assertThatThrownBy(() -> filler.fill(fields, transcripts, true)).isInstanceOf(UpstreamException.class);
     }
 }

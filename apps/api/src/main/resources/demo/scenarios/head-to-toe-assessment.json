@@ -237,8 +237,13 @@
     "assessment": {
       "text": "Findings normal in most systems. Abnormal findings: mild left ankle swelling with 1+ pitting, and left-sided lower back tenderness. Patient reported a flutter earlier this morning.",
       "evidence": [
+        6,
+        10,
         11,
+        14,
+        18,
         22,
+        24,
         26
       ]
     },

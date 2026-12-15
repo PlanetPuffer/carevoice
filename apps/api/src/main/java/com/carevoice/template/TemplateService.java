@@ -25,6 +25,12 @@ public class TemplateService {
     }
 
     /** Built-in templates and the doctor's own; anything else looks like it does not exist. */
+    /** False for a missing id, which a report keeps after its custom template is deleted. */
+    @Transactional(readOnly = true)
+    public boolean isBuiltIn(Long templateId) {
+        return templateId != null && templates.findById(templateId).map(Template::isBuiltIn).orElse(false);
+    }
+
     @Transactional(readOnly = true)
     public Template requireVisible(long templateId) {
         return templates.findVisibleById(templateId, current.id())

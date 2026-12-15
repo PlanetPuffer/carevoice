@@ -318,10 +318,7 @@
       "notMentioned": true
     },
     "heent": {
-      "text": "Discomfort felt in the jaw, spreading from the chest.",
-      "evidence": [
-        5
-      ]
+      "notMentioned": true
     },
     "respiratory": {
       "text": "A bit short of breath with the first episode. Oxygen saturation 96%.",

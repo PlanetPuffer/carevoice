@@ -181,7 +181,7 @@ public class DemoSeeder implements ApplicationRunner {
         Report report = new Report(doctor.getId(), encounter.getPatientId(), encounter.getId(), template.getId(),
                 template.getName(), List.copyOf(template.getFields()),
                 filler.fill(template.getFields(), List.of(new TranscriptInput(transcript.getId(),
-                        transcript.getUtterances()))),
+                        transcript.getUtterances())), true),
                 generatedAt);
         if (spec.signed()) {
             report.sign(doctor.getId(), generatedAt.plus(45, ChronoUnit.MINUTES));

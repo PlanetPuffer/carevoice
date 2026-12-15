@@ -2,6 +2,7 @@ package com.carevoice.ai;
 
 import com.carevoice.demo.DemoScenarios;
 import com.carevoice.demo.DemoScenarios.Note;
+import com.carevoice.demo.DemoScenarios.Scenario;
 import com.carevoice.report.EvidenceRef;
 import com.carevoice.report.FieldValue;
 import com.carevoice.template.TemplateField;
@@ -100,27 +101,40 @@ public class DemoReportFiller implements ReportFiller {
                 .toList();
     }
 
+    /** For a built-in template the first transcript that matches a scenario supplies the curated notes. */
     @Override
-    public Map<String, FieldValue> fill(List<TemplateField> fields, List<TranscriptInput> transcripts) {
+    public Map<String, FieldValue> fill(List<TemplateField> fields, List<TranscriptInput> transcripts,
+            boolean builtInTemplate) {
+        Optional<Curated> curated = builtInTemplate ? curatedSource(transcripts) : Optional.empty();
         Map<String, FieldValue> values = new LinkedHashMap<>();
         for (TemplateField field : fields) {
-            values.put(field.key(), curatedValue(field, transcripts).orElseGet(() -> valueFor(field, transcripts)));
+            values.put(field.key(), curated.flatMap(c -> c.valueFor(field.key()))
+                    .orElseGet(() -> valueFor(field, transcripts)));
         }
         return values;
     }
 
-    private Optional<FieldValue> curatedValue(TemplateField field, List<TranscriptInput> transcripts) {
+    private record Curated(long transcriptId, Scenario scenario) {
+
+        Optional<FieldValue> valueFor(String fieldKey) {
+            Note note = scenario.notes().get(fieldKey);
+            if (note == null) {
+                return Optional.empty();
+            }
+            if (note.notMentioned()) {
+                return Optional.of(FieldValue.missing());
+            }
+            List<EvidenceRef> evidence = note.evidence().stream()
+                    .map(index -> new EvidenceRef(transcriptId, index)).toList();
+            return Optional.of(FieldValue.of(note.text(), evidence));
+        }
+    }
+
+    private Optional<Curated> curatedSource(List<TranscriptInput> transcripts) {
         for (TranscriptInput transcript : transcripts) {
-            Optional<Note> note = scenarios.match(transcript.utterances())
-                    .map(scenario -> scenario.notes().get(field.key()));
-            if (note.isPresent()) {
-                Note n = note.get();
-                if (n.notMentioned()) {
-                    return Optional.of(FieldValue.missing());
-                }
-                List<EvidenceRef> evidence = n.evidence().stream()
-                        .map(index -> new EvidenceRef(transcript.transcriptId(), index)).toList();
-                return Optional.of(FieldValue.of(n.text(), evidence));
+            Optional<Scenario> scenario = scenarios.match(transcript.utterances());
+            if (scenario.isPresent()) {
+                return Optional.of(new Curated(transcript.transcriptId(), scenario.get()));
             }
         }
         return Optional.empty();

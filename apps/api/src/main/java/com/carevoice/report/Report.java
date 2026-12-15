@@ -104,6 +104,10 @@ public class Report {
         return doctorId;
     }
 
+    public Long getTemplateId() {
+        return templateId;
+    }
+
     public long getPatientId() {
         return patientId;
     }
