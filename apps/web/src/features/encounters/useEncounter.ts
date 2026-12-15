@@ -14,6 +14,11 @@ export function useEncounter(id: number) {
   });
 }
 
+/** Signed reports cite transcript lines by position, so the API refuses speaker swaps once any report is signed. */
+export function transcriptsLocked(encounter: EncounterDetail) {
+  return encounter.reports.some((report) => report.status === "SIGNED");
+}
+
 /**
  * Applies a server response to the cached visit. A poll already in flight was sent before the change,
  * so it is cancelled first or its older answer would overwrite this one; a fresh fetch follows.

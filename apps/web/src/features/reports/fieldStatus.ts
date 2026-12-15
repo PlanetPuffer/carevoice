@@ -9,6 +9,9 @@ export function fieldAnchor(key: string) {
 
 export type FieldStatus = "filled" | "notMentioned" | "edited";
 
+/** A field's editor: closed (null), open with the saved text, or holding changes. */
+export type DraftState = "open" | "changed" | null;
+
 export function fieldStatus(value: FieldValue): FieldStatus {
   if (value.edited) return "edited";
   if (value.notMentioned || !value.text.trim()) return "notMentioned";

@@ -95,6 +95,12 @@ export const ENCOUNTER: EncounterDetail = {
   ],
 };
 
+/** The same visit before its report was signed. */
+export const DRAFT_ENCOUNTER: EncounterDetail = {
+  ...ENCOUNTER,
+  reports: ENCOUNTER.reports.map((report) => ({ ...report, status: "DRAFT", signedAt: null })),
+};
+
 export const TEMPLATES: Template[] = [
   { id: 1, name: "General note", description: "A general clinical note.", builtIn: true, fields: [], sourceFilename: null },
   { id: 2, name: "SOAP", description: "Subjective, Objective, Assessment, Plan.", builtIn: true, fields: [], sourceFilename: null },

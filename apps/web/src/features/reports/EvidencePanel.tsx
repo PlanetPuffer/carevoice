@@ -4,6 +4,7 @@ import { EmptyState } from "@/components/EmptyState";
 import { ErrorState } from "@/components/ErrorState";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { transcriptsLocked } from "@/features/encounters/useEncounter";
 import { TranscriptView } from "@/features/transcripts/TranscriptView";
 import { revealUtterance } from "@/features/transcripts/utteranceAnchor";
 import { clock, timeOfDay } from "@/lib/format";
@@ -24,6 +25,8 @@ type EvidencePanelProps = {
   revealKey: number;
   /** One line describing what is highlighted, such as the selected field. */
   summary: ReactNode;
+  /** The report is signed, so its evidence must not change. */
+  readOnly?: boolean;
   stepper?: EvidenceStepper | null;
   onSelectUtterance: (ref: EvidenceRef) => void;
   className?: string;
@@ -40,6 +43,7 @@ export function EvidencePanel({
   reveal,
   revealKey,
   summary,
+  readOnly = false,
   stepper,
   onSelectUtterance,
   className,
@@ -119,6 +123,7 @@ export function EvidencePanel({
                 highlighted={highlighted}
                 current={current}
                 onSelect={onSelectUtterance}
+                readOnly={readOnly || transcriptsLocked(encounter)}
               />
             );
           })

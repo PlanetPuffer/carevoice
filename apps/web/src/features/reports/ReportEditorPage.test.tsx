@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { ENCOUNTER, REPORT, SIGNED_REPORT } from "@/test/fixtures";
+import { DRAFT_ENCOUNTER, ENCOUNTER, REPORT, SIGNED_REPORT } from "@/test/fixtures";
 import { json, mockFetch, problem } from "@/test/http";
 import { renderRoutes, signIn } from "@/test/render";
 import type { AuditEvent, Report } from "@/lib/types";
@@ -15,7 +15,7 @@ function routesFor(report: () => Report, extra: Parameters<typeof mockFetch>[0] 
   return mockFetch({
     ...signIn(),
     "GET /api/reports/30": () => json(report()),
-    "GET /api/encounters/8": () => json(ENCOUNTER),
+    "GET /api/encounters/8": () => json(report().status === "SIGNED" ? ENCOUNTER : DRAFT_ENCOUNTER),
     ...extra,
   });
 }
@@ -113,6 +113,31 @@ describe("ReportEditorPage", () => {
     expect(screen.getByRole("button", { name: "Export" })).toBeInTheDocument();
   });
 
+  it("freezes the transcript of a signed report, since the report quotes it", async () => {
+    routesFor(() => SIGNED_REPORT);
+    renderRoutes(routes, "/reports/30");
+
+    await screen.findByRole("list", { name: "Recording 1 transcript" });
+    expect(screen.queryByRole("button", { name: "Swap speakers" })).not.toBeInTheDocument();
+  });
+
+  it("keeps speaker swapping on a draft until a refused swap shows the visit was signed", async () => {
+    let encounter = DRAFT_ENCOUNTER;
+    routesFor(() => REPORT, {
+      "GET /api/encounters/8": () => json(encounter),
+      "POST /api/transcripts/12/swap-speakers": () => {
+        encounter = ENCOUNTER;
+        return problem(409, "Conflict", "This visit has a signed report; its transcripts can no longer change.");
+      },
+    });
+    const { user } = renderRoutes(routes, "/reports/30");
+
+    await user.click(await screen.findByRole("button", { name: "Swap speakers" }));
+
+    expect(await screen.findByText("This visit has a signed report; its transcripts can no longer change.")).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole("button", { name: "Swap speakers" })).not.toBeInTheDocument());
+  });
+
   it("switches to the signed state when a change is refused because the report was signed elsewhere", async () => {
     let server: Report = REPORT;
     routesFor(() => server, {
@@ -159,6 +184,23 @@ describe("ReportEditorPage", () => {
     await user.click(screen.getByRole("link", { name: "Visit with Maria Santos" }));
 
     expect(await screen.findByText("Visit page")).toBeInTheDocument();
+  });
+
+  it("holds off regenerating the whole report while a section is being edited", async () => {
+    const fetch = routesFor(() => REPORT, { "POST /api/reports/30/regenerate": () => json(REPORT) });
+    const { user } = renderRoutes(routes, "/reports/30");
+
+    await user.click(await screen.findByRole("button", { name: "Edit Subjective" }));
+
+    const regenerateAll = screen.getByRole("button", { name: "Regenerate all" });
+    expect(regenerateAll).toHaveAttribute("aria-disabled", "true");
+    expect(regenerateAll).toHaveAccessibleDescription("Save or cancel your edits to Subjective before regenerating.");
+    await user.click(regenerateAll);
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(fetch.mock.calls.some(([url]) => String(url).endsWith("/regenerate"))).toBe(false);
+
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(screen.getByRole("button", { name: "Regenerate all" })).not.toHaveAttribute("aria-disabled");
   });
 
   it("offers to regenerate when a newer recording exists, confirming because of the edits", async () => {

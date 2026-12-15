@@ -26,6 +26,8 @@ type TranscriptViewProps = {
   current?: EvidenceRef | null;
   /** Called when a line is clicked (it also plays from there), e.g. to show what cites it. */
   onSelect?: (ref: EvidenceRef) => void;
+  /** Hides speaker swapping, e.g. once a signed report cites this transcript. */
+  readOnly?: boolean;
 };
 
 export function TranscriptView({
@@ -37,6 +39,7 @@ export function TranscriptView({
   highlighted = [],
   current = null,
   onSelect,
+  readOnly = false,
 }: TranscriptViewProps) {
   const queryClient = useQueryClient();
   const hintId = useId();
@@ -52,6 +55,12 @@ export function TranscriptView({
         ...encounter,
         transcripts: encounter.transcripts.map((t) => (t.id === updated.id ? updated : t)),
       }));
+    },
+    onError: (error) => {
+      // A report was signed elsewhere; the refetched visit hides the control and the reason stays below.
+      if (error instanceof ApiError && error.status === 409) {
+        void queryClient.invalidateQueries({ queryKey: ["encounter", transcript.encounterId] });
+      }
     },
   });
 
@@ -83,16 +92,18 @@ export function TranscriptView({
             {title}
             {subtitle && <span className="tabular font-normal text-muted"> · {subtitle}</span>}
           </p>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => swap.mutate()}
-            disabled={swap.isPending}
-            title="Use this when the doctor and patient labels are the wrong way round"
-          >
-            <ArrowLeftRight aria-hidden="true" />
-            Swap speakers
-          </Button>
+          {!readOnly && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => swap.mutate()}
+              disabled={swap.isPending}
+              title="Use this when the doctor and patient labels are the wrong way round"
+            >
+              <ArrowLeftRight aria-hidden="true" />
+              Swap speakers
+            </Button>
+          )}
         </div>
         <div className="mt-2">
           <AudioPlayer audio={audio} label={title} />

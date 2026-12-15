@@ -1,5 +1,5 @@
 import { FileClock, Lock, PanelRight, RefreshCw, Sparkles } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useId, useState } from "react";
 import { useBlocker, useParams } from "react-router-dom";
 import { NotFoundPage } from "@/app/NotFoundPage";
 import { BackLink } from "@/components/BackLink";
@@ -22,7 +22,7 @@ import { AuditTrail } from "./AuditTrail";
 import { EvidencePanel } from "./EvidencePanel";
 import { ExportMenu } from "./ExportMenu";
 import { FieldCard } from "./FieldCard";
-import { cites, fieldAnchor } from "./fieldStatus";
+import { cites, fieldAnchor, type DraftState } from "./fieldStatus";
 import { SectionNav } from "./SectionNav";
 import { SignDialog } from "./SignDialog";
 import { useRegenerateReport, useReport } from "./useReport";
@@ -76,16 +76,30 @@ function ReportEditor({ report }: { report: Report }) {
   const [signOpen, setSignOpen] = useState(false);
   const [confirmRegenerate, setConfirmRegenerate] = useState(false);
   const [lockedNotice, setLockedNotice] = useState(false);
-  const [dirty, setDirty] = useState<Record<string, boolean>>({});
+  const [drafts, setDrafts] = useState<Record<string, DraftState>>({});
 
   const onLocked = useCallback(() => setLockedNotice(true), []);
   const regenerateAll = useRegenerateReport(report.id, onLocked);
-  const onDirtyChange = useCallback(
-    (key: string, isDirty: boolean) => setDirty((d) => (Boolean(d[key]) === isDirty ? d : { ...d, [key]: isDirty })),
+  const onDraftChange = useCallback(
+    (key: string, draft: DraftState) => setDrafts((d) => ((d[key] ?? null) === draft ? d : { ...d, [key]: draft })),
     [],
   );
 
-  const unsaved = locked ? [] : report.fields.filter((f) => dirty[f.key]).map((f) => f.label);
+  const unsaved = locked ? [] : report.fields.filter((f) => drafts[f.key] === "changed").map((f) => f.label);
+  // An open editor would later save its text over the regenerated one, so finish it first.
+  const openEditors = locked ? [] : report.fields.filter((f) => drafts[f.key]).map((f) => f.label);
+  const regenerateBlockedReason =
+    openEditors.length > 0 ? `Save or cancel your edits to ${openEditors.join(", ")} before regenerating.` : null;
+  const blockedReasonId = useId();
+  // aria-disabled rather than disabled, so the reason stays reachable by hover and keyboard focus.
+  const regenerateGuard = regenerateBlockedReason
+    ? {
+        "aria-disabled": true,
+        "aria-describedby": blockedReasonId,
+        title: regenerateBlockedReason,
+        className: "cursor-not-allowed opacity-60",
+      }
+    : {};
   const editedCount = report.fields.filter((f) => report.values[f.key]?.edited).length;
 
   const blocker = useBlocker(
@@ -140,6 +154,7 @@ function ReportEditor({ report }: { report: Report }) {
   }
 
   function requestRegenerateAll() {
+    if (regenerateBlockedReason) return;
     if (editedCount > 0) setConfirmRegenerate(true);
     else regenerateAll.mutate();
   }
@@ -169,6 +184,7 @@ function ReportEditor({ report }: { report: Report }) {
       reveal={fromTranscript ? null : (line?.ref ?? null)}
       revealKey={revealKey}
       summary={summary}
+      readOnly={locked}
       stepper={fromTranscript ? null : { index: Math.max(citeIndex, 0), count: activeEvidence.length, onStep: step }}
       onSelectUtterance={(ref) => setLine({ ref, from: "transcript" })}
       className="h-full"
@@ -205,10 +221,15 @@ function ReportEditor({ report }: { report: Report }) {
               History
             </Button>
             {!locked && (
-              <Button variant="ghost" onClick={requestRegenerateAll} disabled={regenerateAll.isPending}>
+              <Button variant="ghost" onClick={requestRegenerateAll} disabled={regenerateAll.isPending} {...regenerateGuard}>
                 <RefreshCw aria-hidden="true" className={regenerateAll.isPending ? "animate-spin" : undefined} />
                 {regenerateAll.isPending ? "Regenerating…" : "Regenerate all"}
               </Button>
+            )}
+            {regenerateBlockedReason && (
+              <span id={blockedReasonId} className="sr-only">
+                {regenerateBlockedReason}
+              </span>
             )}
             <ExportMenu reportId={report.id} />
             {!locked && (
@@ -246,7 +267,13 @@ function ReportEditor({ report }: { report: Report }) {
                 <Sparkles aria-hidden="true" className="size-4 shrink-0 text-primary" />
                 New recording since this draft
               </span>
-              <Button size="sm" variant="secondary" onClick={requestRegenerateAll} disabled={regenerateAll.isPending}>
+              <Button
+                size="sm"
+                variant="secondary"
+                onClick={requestRegenerateAll}
+                disabled={regenerateAll.isPending}
+                {...regenerateGuard}
+              >
                 <RefreshCw aria-hidden="true" className={regenerateAll.isPending ? "animate-spin" : undefined} />
                 Regenerate
               </Button>
@@ -279,7 +306,7 @@ function ReportEditor({ report }: { report: Report }) {
               activeRef={line?.ref ?? null}
               onSelect={selectField}
               onCite={cite}
-              onDirtyChange={onDirtyChange}
+              onDraftChange={onDraftChange}
               onLocked={onLocked}
             />
           ))}

@@ -7,7 +7,7 @@ import { sameUtterance } from "@/features/transcripts/utteranceAnchor";
 import { ApiError } from "@/lib/api";
 import type { EvidenceRef, Report, TemplateField, Transcript } from "@/lib/types";
 import { cn } from "@/lib/utils";
-import { describeCitation, fieldAnchor, isUncited, textBlocks } from "./fieldStatus";
+import { describeCitation, fieldAnchor, isUncited, textBlocks, type DraftState } from "./fieldStatus";
 import { isLockedError, useFieldMutations } from "./useReport";
 
 type FieldCardProps = {
@@ -21,7 +21,8 @@ type FieldCardProps = {
   activeRef?: EvidenceRef | null;
   onSelect?: (key: string) => void;
   onCite?: (key: string, ref: EvidenceRef) => void;
-  onDirtyChange?: (key: string, dirty: boolean) => void;
+  /** Reports whether this field's editor is open, and whether its text differs from the saved text. */
+  onDraftChange?: (key: string, draft: DraftState) => void;
   onLocked?: () => void;
 };
 
@@ -39,7 +40,7 @@ export function FieldCard({
   activeRef = null,
   onSelect,
   onCite,
-  onDirtyChange,
+  onDraftChange,
   onLocked,
 }: FieldCardProps) {
   const value = report.values[field.key] ?? { text: "", evidence: [], notMentioned: true, edited: false };
@@ -57,9 +58,10 @@ export function FieldCard({
   const busy = save.isPending || regenerate.isPending;
   const { key } = field;
 
+  const draftState: DraftState = dirty ? "changed" : editing ? "open" : null;
   useEffect(() => {
-    onDirtyChange?.(key, dirty);
-  }, [key, dirty, onDirtyChange]);
+    onDraftChange?.(key, draftState);
+  }, [key, draftState, onDraftChange]);
 
   useEffect(() => {
     if (editing) textarea.current?.focus();
