@@ -10,7 +10,7 @@ const ACCEPTED: Record<string, string[]> = {
 };
 const EXTENSIONS = new Set(Object.values(ACCEPTED).flat());
 
-export const MAX_AUDIO_BYTES = 100 * 1024 * 1024;
+const MAX_AUDIO_BYTES = 100 * 1024 * 1024;
 
 export const AUDIO_ACCEPT = [...Object.keys(ACCEPTED), ...[...EXTENSIONS].map((ext) => `.${ext}`)].join(",");
 
