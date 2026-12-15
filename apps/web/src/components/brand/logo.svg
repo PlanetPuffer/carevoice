@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="64" height="64" fill="none">
+  <title>CareVoice</title>
+  <rect x="3" y="3" width="26" height="18.5" rx="7" fill="#0E7C7B"/>
+  <path d="M8.25 19h3.5v4.25H16v3.5h-4.25V31h-3.5v-4.25H4v-3.5h4.25z" fill="#0E7C7B"/>
+  <g fill="#FFFFFF">
+    <rect x="9.6" y="9.25" width="2.8" height="6" rx="1.4"/>
+    <rect x="14.6" y="6.75" width="2.8" height="11" rx="1.4"/>
+    <rect x="19.6" y="8.25" width="2.8" height="8" rx="1.4"/>
+  </g>
+</svg>

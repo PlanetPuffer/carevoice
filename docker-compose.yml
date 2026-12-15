@@ -33,14 +33,20 @@ services:
       AUDIO_DIR: /data/audio
     volumes:
       - audio-data:/data/audio
-    ports:
-      - "${APP_PORT:-8080}:8080"
     healthcheck:
       test: ["CMD", "curl", "-fs", "http://localhost:8080/actuator/health"]
       interval: 10s
       timeout: 5s
       retries: 12
       start_period: 20s
+
+  web:
+    build: ./apps/web
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "${APP_PORT:-8080}:80"
 
 volumes:
   db-data:

@@ -24,11 +24,18 @@ All notable changes to this project are documented here. The format follows
 - API: audit trail. Creating, editing, regenerating, signing and exporting a report are recorded and listed at `GET /api/reports/{id}/audit`; the demo seed records them too.
 - API: export a report as PDF or DOCX (`GET /api/reports/{id}/export?format=pdf|docx`) with the patient block, a DRAFT mark on unsigned reports and a signature block on signed ones.
 - Docker Compose: `audio-data` volume mounted at `/data/audio`; `AUDIO_DIR` and `DEEPGRAM_API_KEY` settings.
+- Web: new TypeScript app (React, Vite, Tailwind) with the CareVoice brand, sign-in and registration, three demo doctor shortcuts, and a sidebar app shell.
+- Web: dashboard with patient, draft and signed-this-week counts, the drafts awaiting sign-off and recent visits; a searchable patient list with an add-patient form; and a new visit flow that picks or creates a patient.
+- Docker Compose: `web` service (nginx) that serves the app on `APP_PORT` and proxies `/api` to the API, with uploads up to 100 MB and nosniff and anti-framing headers.
+- GitHub Actions: `web` job that lints, type-checks, tests and builds the web app.
+- `docs/development.md` with local setup for the stack, the API and the web app.
 
 ### Changed
+- Docker Compose: the API is no longer published to the host; reach it through the web service at `/api`.
 - API: `recordingCount` on encounters and the dashboard is now real, and the encounter `recordings` and `transcripts` lists are filled.
 - API: the dashboard draft and signed counts, the patient `draftReportCount`, the encounter report counts and the encounter `reports` list now reflect real reports.
 - API: rebuilt from scratch under the `com.carevoice` package with Flyway migrations, replacing the hackathon backend. The DARP, head-to-toe and summary endpoints are removed.
 
 ### Removed
+- Web: the hackathon JavaScript client (`apps/web/client`), replaced by the new app.
 - Web: the unused Express sandbox server (`apps/web/server-sandbox`).
