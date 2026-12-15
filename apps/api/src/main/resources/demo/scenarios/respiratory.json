@@ -220,5 +220,189 @@
       "end": 160.6,
       "text": "Understood, thank you."
     }
-  ]
+  ],
+  "notes": {
+    "chief_complaint": {
+      "text": "Cough for about two weeks, worse at night.",
+      "evidence": [
+        0,
+        1
+      ]
+    },
+    "history": {
+      "text": "Cough began about two weeks ago, mostly dry and worse at night; for the last few days bringing up yellowish phlegm in the morning. Chills and a low fever (around 38) for the first three days, since settled. Winded on stairs much sooner than usual, with a whistle on breathing out and mild chest tightness but no sharp pain. Quit smoking five years ago; asthma as a child, no inhaler in years. Daughter had a bad cold about three weeks ago. Has tried over-the-counter cough syrup and honey with lemon, which helps a little with sleep. No known medication allergies.",
+      "evidence": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11,
+        13,
+        15,
+        17,
+        19
+      ]
+    },
+    "findings": {
+      "text": "Wheezing on both sides with some crackles at the right base. Oxygen saturation 95%.",
+      "evidence": [
+        22
+      ]
+    },
+    "assessment": {
+      "text": "Persistent cough with bilateral wheeze and right basal crackles. Pneumonia not yet excluded; chest X-ray requested. Oxygen saturation acceptable at 95%.",
+      "evidence": [
+        22,
+        24
+      ]
+    },
+    "plan": {
+      "text": "- Chest X-ray to rule out pneumonia\n- Short course of a bronchodilator inhaler\n- Antibiotics deferred until the X-ray result; start right away if it shows infection",
+      "evidence": [
+        24,
+        26
+      ]
+    },
+    "follow_up": {
+      "text": "Review in one week. Go to the emergency department if the fever returns, breathing gets harder or symptoms worsen.",
+      "evidence": [
+        28
+      ]
+    },
+    "subjective": {
+      "text": "Two-week cough, worse at night, mostly dry with yellowish phlegm in the mornings for the last few days. Chills and low fever (around 38) for the first three days, since improved. Winded on stairs, whistle on breathing out, mild chest tightness without sharp pain. Quit smoking five years ago; childhood asthma. Recent household contact with a cold. No known medication allergies.",
+      "evidence": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11,
+        13,
+        15,
+        19
+      ]
+    },
+    "objective": {
+      "text": "Wheezing on both sides with some crackles at the right base. Oxygen saturation 95%.",
+      "evidence": [
+        22
+      ]
+    },
+    "data": {
+      "text": "Cough for two weeks with yellowish morning phlegm and an earlier low fever. Wheezing on both sides, crackles at the right base, oxygen saturation 95%.",
+      "evidence": [
+        1,
+        3,
+        5,
+        22
+      ]
+    },
+    "action": {
+      "text": "- Chest auscultation\n- Chest X-ray requested\n- Short course of a bronchodilator inhaler prescribed\n- Antibiotics held until the X-ray result",
+      "evidence": [
+        20,
+        22,
+        24,
+        26
+      ]
+    },
+    "response": {
+      "text": "Home treatment with cough syrup and honey with lemon helps a little with sleep.",
+      "evidence": [
+        17
+      ]
+    },
+    "neurological": {
+      "notMentioned": true
+    },
+    "heent": {
+      "notMentioned": true
+    },
+    "respiratory": {
+      "text": "Wheezing on both sides with crackles at the right base. Oxygen saturation 95%. Cough for two weeks, worse at night, with yellowish phlegm in the morning; winded on stairs.",
+      "evidence": [
+        1,
+        3,
+        7,
+        22
+      ]
+    },
+    "cardiac": {
+      "text": "Mild chest tightness with coughing, no sharp pain.",
+      "evidence": [
+        9
+      ]
+    },
+    "peripheral_vascular": {
+      "notMentioned": true
+    },
+    "integumentary": {
+      "notMentioned": true
+    },
+    "musculoskeletal": {
+      "notMentioned": true
+    },
+    "gastrointestinal": {
+      "notMentioned": true
+    },
+    "genitourinary": {
+      "notMentioned": true
+    },
+    "sleep_rest": {
+      "text": "Cough is worse at night. Cough syrup and honey help a little with sleeping.",
+      "evidence": [
+        1,
+        17
+      ]
+    },
+    "psychosocial": {
+      "text": "Quit smoking five years ago. Brother smokes but not around the patient. Daughter had a recent cold.",
+      "evidence": [
+        11,
+        15
+      ]
+    },
+    "what_we_discussed": {
+      "text": "We talked about your cough, which has lasted about two weeks and is worse at night. We went over your fever, your breathing, your smoking and asthma history, and what you have tried at home. We also listened to your chest and checked your oxygen level.",
+      "evidence": [
+        0,
+        1,
+        5,
+        7,
+        13,
+        20,
+        22
+      ]
+    },
+    "your_diagnosis": {
+      "text": "Your chest sounds wheezy on both sides, and there is some crackling at the bottom of your right lung. Your oxygen level is 95 percent, which is acceptable. We do not know yet if you have pneumonia, which is an infection in the lungs. The chest X-ray will help us find out.",
+      "evidence": [
+        22,
+        24
+      ]
+    },
+    "your_medications": {
+      "text": "- Bronchodilator inhaler: a short course to help open your airways.\n- Antibiotics: not yet. You will start them right away if your X-ray shows an infection.\n- You have no known medication allergies.",
+      "evidence": [
+        19,
+        24,
+        26
+      ]
+    },
+    "what_to_do_next": {
+      "text": "- Get a chest X-ray to check for pneumonia.\n- Use the inhaler you are prescribed.\n- Come back to see us in one week.",
+      "evidence": [
+        24,
+        28
+      ]
+    },
+    "when_to_get_help": {
+      "text": "Go to the emergency department if your fever comes back, your breathing gets harder, or you feel worse.",
+      "evidence": [
+        28
+      ]
+    }
+  }
 }

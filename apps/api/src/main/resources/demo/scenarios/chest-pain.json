@@ -210,5 +210,200 @@
       "end": 151.6,
       "text": "Of course. We'll do that for you now."
     }
-  ]
+  ],
+  "notes": {
+    "chief_complaint": {
+      "text": "Pressure in the middle of the chest that began this morning while walking to the bus.",
+      "evidence": [
+        1
+      ]
+    },
+    "history": {
+      "text": "Squeezing, band-like pressure in the middle of the chest, 6 out of 10, spreading a little into the left arm and to the jaw. First episode lasted about ten minutes and eased with sitting; it returned an hour later. Sweating and mild shortness of breath with the first episode. A milder episode a few weeks ago carrying groceries up stairs settled quickly. High cholesterol on a statin; blood pressure borderline last year. Father had a heart attack at 58. Smokes about half a pack a day for twenty years. No known medication allergies.",
+      "evidence": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11,
+        13,
+        15,
+        17,
+        19
+      ]
+    },
+    "findings": {
+      "text": "Blood pressure 152/96, pulse 92, oxygen saturation 96%. ECG shows changes for cardiology review.",
+      "evidence": [
+        20,
+        26
+      ]
+    },
+    "assessment": {
+      "text": "Chest pain with concerning features (onset while walking, squeezing quality, spread to the left arm and jaw, sweating and shortness of breath) and several risk factors: smoking, high cholesterol, borderline blood pressure and a father with a heart attack at 58. Blood pressure elevated today. ECG changes to be reviewed by cardiology; cardiac enzymes pending.",
+      "evidence": [
+        1,
+        3,
+        5,
+        9,
+        13,
+        15,
+        17,
+        20,
+        24,
+        26
+      ]
+    },
+    "plan": {
+      "text": "- ECG and blood draw for cardiac enzymes now\n- Aspirin to chew\n- IV line to be started\n- Cardiologist to review the ECG\n- Monitoring here while blood results come back\n- Patient's wife to be called at their request",
+      "evidence": [
+        22,
+        24,
+        26,
+        27,
+        28
+      ]
+    },
+    "follow_up": {
+      "text": "Kept in for monitoring while the blood results come back; cardiologist to review the ECG.",
+      "evidence": [
+        26
+      ]
+    },
+    "subjective": {
+      "text": "Pressure in the middle of the chest since this morning, squeezing, 6 out of 10, spreading into the left arm and jaw. First episode about ten minutes, eased with sitting, recurred an hour later, with sweating and mild shortness of breath. Milder episode a few weeks ago on exertion. High cholesterol on a statin, borderline blood pressure last year, father with a heart attack at 58, smokes about half a pack a day. No known medication allergies.",
+      "evidence": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11,
+        13,
+        15,
+        17,
+        19
+      ]
+    },
+    "objective": {
+      "text": "Blood pressure 152/96, pulse 92, oxygen saturation 96%. ECG shows changes for cardiology review.",
+      "evidence": [
+        20,
+        26
+      ]
+    },
+    "data": {
+      "text": "Squeezing central chest pressure, 6 out of 10, spreading to the left arm and jaw, with sweating and shortness of breath. Blood pressure 152/96, pulse 92, oxygen saturation 96%. ECG changes noted.",
+      "evidence": [
+        3,
+        5,
+        9,
+        20,
+        26
+      ]
+    },
+    "action": {
+      "text": "- ECG performed\n- Blood drawn for cardiac enzymes\n- Aspirin to chew\n- IV line being started\n- ECG referred to the cardiologist\n- Kept in for monitoring",
+      "evidence": [
+        22,
+        24,
+        26
+      ]
+    },
+    "response": {
+      "notMentioned": true
+    },
+    "neurological": {
+      "notMentioned": true
+    },
+    "heent": {
+      "text": "Discomfort felt in the jaw, spreading from the chest.",
+      "evidence": [
+        5
+      ]
+    },
+    "respiratory": {
+      "text": "A bit short of breath with the first episode. Oxygen saturation 96%.",
+      "evidence": [
+        9,
+        20
+      ]
+    },
+    "cardiac": {
+      "text": "Squeezing central chest pressure, 6 out of 10, spreading to the left arm and jaw, with sweating. Blood pressure 152/96, pulse 92. ECG shows changes for cardiology review.",
+      "evidence": [
+        3,
+        5,
+        9,
+        20,
+        26
+      ]
+    },
+    "peripheral_vascular": {
+      "notMentioned": true
+    },
+    "integumentary": {
+      "notMentioned": true
+    },
+    "musculoskeletal": {
+      "notMentioned": true
+    },
+    "gastrointestinal": {
+      "notMentioned": true
+    },
+    "genitourinary": {
+      "notMentioned": true
+    },
+    "sleep_rest": {
+      "notMentioned": true
+    },
+    "psychosocial": {
+      "text": "Smokes about half a pack a day for twenty years. Asked for their wife to be called.",
+      "evidence": [
+        17,
+        27,
+        28
+      ]
+    },
+    "what_we_discussed": {
+      "text": "We talked about the pressure in your chest that started this morning: where you feel it, how long it lasted and what came with it. We also went over your health history, your family history and your smoking. We checked your blood pressure, pulse and oxygen level.",
+      "evidence": [
+        1,
+        5,
+        7,
+        9,
+        13,
+        15,
+        17,
+        20
+      ]
+    },
+    "your_diagnosis": {
+      "text": "We do not have a final diagnosis yet. Chest pain like yours is taken seriously. Your blood pressure is high today. Your heart tracing (ECG) shows some changes, and a heart specialist will look at it. Your blood tests will tell us more.",
+      "evidence": [
+        20,
+        24,
+        26
+      ]
+    },
+    "your_medications": {
+      "text": "- Aspirin: you will chew one now.\n- Statin: you take this now for your cholesterol.",
+      "evidence": [
+        13,
+        24
+      ]
+    },
+    "what_to_do_next": {
+      "text": "- Stay here so we can watch you while your blood results come back.\n- We will start an IV line.\n- A heart specialist will look at your ECG.\n- We will call your wife for you.",
+      "evidence": [
+        24,
+        26,
+        28
+      ]
+    },
+    "when_to_get_help": {
+      "notMentioned": true
+    }
+  }
 }
