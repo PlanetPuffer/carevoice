@@ -108,6 +108,6 @@ public class DemoSeeder implements ApplicationRunner {
                 }
             }
         }
-        log.info("Seeded {} demo doctors (password: {})", DOCTORS.size(), DEMO_PASSWORD);
+        log.info("Seeded {} demo doctors", DOCTORS.size());
     }
 }

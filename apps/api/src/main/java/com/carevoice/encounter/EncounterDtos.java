@@ -1,6 +1,7 @@
 package com.carevoice.encounter;
 
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.PastOrPresent;
 import jakarta.validation.constraints.Size;
 import java.time.Instant;
 import java.util.List;
@@ -9,7 +10,7 @@ public final class EncounterDtos {
 
     private EncounterDtos() {}
 
-    public record CreateEncounterRequest(@NotBlank @Size(max = 300) String reason, Instant startedAt) {}
+    public record CreateEncounterRequest(@NotBlank @Size(max = 300) String reason, @PastOrPresent Instant startedAt) {}
 
     // The count fields are filled in once recordings and reports exist.
     public record EncounterSummary(long id, String reason, Instant startedAt, long recordingCount,
