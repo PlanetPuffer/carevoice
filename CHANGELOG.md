@@ -40,6 +40,7 @@ All notable changes to this project are documented here. The format follows
 - `docs/architecture.md`, screenshots in `docs/screenshots`, and a full README with the quick start and demo doctors.
 
 ### Changed
+- API: each seeded demo visit with a recording now names its transcript scenario explicitly, and its reason describes that visit. The seed gives Robert Hale a head-to-toe assessment (the scenario names him) and no longer seeds a report for Grant Whitaker.
 - GitHub Actions: the `stack` job is now `e2e`. It runs the same smoke checks (security headers, sign-in through nginx) and then the Playwright tests against the same stack.
 - API: demo mode writes realistic clinical notes for the sample visits instead of pasted transcript lines.
 - API: `POST /api/transcripts/{id}/swap-speakers` returns `409` once any report of the visit is signed, so the evidence a signed report cites cannot be relabelled. The web app hides "Swap speakers" on those visits.
@@ -49,6 +50,7 @@ All notable changes to this project are documented here. The format follows
 - API: rebuilt from scratch under the `com.carevoice` package with Flyway migrations, replacing the hackathon backend. The DARP, head-to-toe and summary endpoints are removed.
 
 ### Fixed
+- Web: the transcript header no longer shows scrolled lines blurred through it.
 - Docker Compose: nginx now forwards the original `Host` header including the port, so browser sign-in no longer fails the API's same-origin check when the app is served on a port other than 80.
 
 ### Removed
