@@ -7,6 +7,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.carevoice.audit.AuditRepository;
 import com.carevoice.doctor.Doctor;
 import com.carevoice.doctor.DoctorRepository;
 import com.carevoice.encounter.EncounterRepository;
@@ -17,6 +18,7 @@ import com.carevoice.report.ReportStatus;
 import com.carevoice.template.TemplateField;
 import com.carevoice.support.IntegrationTest;
 import java.nio.file.Files;
+import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -31,6 +33,7 @@ class DemoSeederTest extends IntegrationTest {
     @Autowired PatientRepository patients;
     @Autowired EncounterRepository encounters;
     @Autowired ReportRepository reports;
+    @Autowired AuditRepository audit;
 
     @Test
     void seed_createsThreeDoctorsOnce() throws Exception {
@@ -62,6 +65,17 @@ class DemoSeederTest extends IntegrationTest {
                         .containsExactlyInAnyOrderElementsOf(r.getFields().stream().map(TemplateField::key).toList());
                 assertThat(r.getValues().values()).anyMatch(v -> !v.notMentioned() && !v.evidence().isEmpty());
             });
+        }
+    }
+
+    @Test
+    void seed_recordsAnAuditTrailForEachReport() throws Exception {
+        for (var report : reports.findAll()) {
+            var actions = audit.findByReport(report.getId());
+            assertThat(actions).extracting(e -> e.action().name())
+                    .containsExactlyElementsOf(report.getStatus() == ReportStatus.SIGNED
+                            ? List.of("CREATED", "SIGNED") : List.of("CREATED"));
+            assertThat(actions).allSatisfy(e -> assertThat(e.doctorName()).isNotBlank());
         }
     }
 

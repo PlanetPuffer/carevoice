@@ -76,6 +76,20 @@ public class Report {
         this.generatedAt = generatedAt;
     }
 
+    /** A new map each time: the converter-backed column is only flushed when the instance changes. */
+    public void replaceValues(Map<String, FieldValue> values) {
+        this.values = values;
+    }
+
+    public void regenerated(Map<String, FieldValue> values, Instant at) {
+        this.values = values;
+        this.generatedAt = at;
+    }
+
+    public boolean isSigned() {
+        return status == ReportStatus.SIGNED;
+    }
+
     public void sign(long doctorId, Instant at) {
         this.status = ReportStatus.SIGNED;
         this.signedBy = doctorId;

@@ -2,6 +2,9 @@ package com.carevoice.demo;
 
 import com.carevoice.ai.DemoReportFiller;
 import com.carevoice.ai.TranscriptInput;
+import com.carevoice.audit.AuditAction;
+import com.carevoice.audit.AuditEvent;
+import com.carevoice.audit.AuditRepository;
 import com.carevoice.doctor.Doctor;
 import com.carevoice.doctor.DoctorRepository;
 import com.carevoice.encounter.Encounter;
@@ -116,13 +119,14 @@ public class DemoSeeder implements ApplicationRunner {
     private final TranscriptRepository transcripts;
     private final AudioStorage storage;
     private final ReportRepository reports;
+    private final AuditRepository audit;
     private final DemoScenarios scenarios;
     private final PasswordEncoder encoder;
     private final DemoReportFiller filler = new DemoReportFiller();
 
     DemoSeeder(DoctorRepository doctors, PatientRepository patients, EncounterRepository encounters,
             TemplateRepository templates, RecordingRepository recordings, TranscriptRepository transcripts,
-            ReportRepository reports, AudioStorage storage, DemoScenarios scenarios, PasswordEncoder encoder) {
+            ReportRepository reports, AuditRepository audit, AudioStorage storage, DemoScenarios scenarios, PasswordEncoder encoder) {
         this.doctors = doctors;
         this.patients = patients;
         this.encounters = encounters;
@@ -131,6 +135,7 @@ public class DemoSeeder implements ApplicationRunner {
         this.transcripts = transcripts;
         this.storage = storage;
         this.reports = reports;
+        this.audit = audit;
         this.scenarios = scenarios;
         this.encoder = encoder;
     }
@@ -180,7 +185,12 @@ public class DemoSeeder implements ApplicationRunner {
         if (spec.signed()) {
             report.sign(doctor.getId(), generatedAt.plus(45, ChronoUnit.MINUTES));
         }
-        reports.save(report);
+        Report saved = reports.save(report);
+        audit.save(new AuditEvent(saved.getId(), doctor.getId(), AuditAction.CREATED, null, null, generatedAt));
+        if (spec.signed()) {
+            audit.save(new AuditEvent(saved.getId(), doctor.getId(), AuditAction.SIGNED, null, null,
+                    saved.getSignedAt()));
+        }
     }
 
     private String storeSampleAudio(long doctorId) {
