@@ -114,11 +114,10 @@ export async function apiBlob(path: string, init: ApiInit = {}): Promise<Blob> {
 type UploadOptions = {
   /** Called with the fraction sent so far, from 0 to 1. */
   onProgress?: (fraction: number) => void;
-  signal?: AbortSignal;
 };
 
 /** POSTs multipart form data. Uses XMLHttpRequest because fetch cannot report upload progress. */
-export function upload<T>(path: string, form: FormData, { onProgress, signal }: UploadOptions = {}): Promise<T> {
+export function upload<T>(path: string, form: FormData, { onProgress }: UploadOptions = {}): Promise<T> {
   return new Promise<T>((resolve, reject) => {
     const xhr = new XMLHttpRequest();
     xhr.open("POST", `/api${path}`);
@@ -130,7 +129,6 @@ export function upload<T>(path: string, form: FormData, { onProgress, signal }: 
       if (event.lengthComputable && event.total > 0) onProgress?.(event.loaded / event.total);
     };
     xhr.onerror = () => reject(networkError());
-    xhr.onabort = () => reject(new DOMException("Upload cancelled", "AbortError"));
     xhr.onload = () => {
       if (xhr.status >= 200 && xhr.status < 300) {
         try {
@@ -144,14 +142,6 @@ export function upload<T>(path: string, form: FormData, { onProgress, signal }: 
       handleUnauthorized(xhr.status, token);
       reject(error);
     };
-
-    if (signal) {
-      if (signal.aborted) {
-        reject(new DOMException("Upload cancelled", "AbortError"));
-        return;
-      }
-      signal.addEventListener("abort", () => xhr.abort(), { once: true });
-    }
     xhr.send(form);
   });
 }

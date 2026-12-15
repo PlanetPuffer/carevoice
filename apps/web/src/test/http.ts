@@ -24,13 +24,11 @@ function fakeXhr(send: FetchFn) {
     upload: { onprogress: ((event: Partial<ProgressEvent>) => void) | null } = { onprogress: null };
     onload: (() => void) | null = null;
     onerror: (() => void) | null = null;
-    onabort: (() => void) | null = null;
     status = 0;
     statusText = "";
     responseText = "";
     private method = "GET";
     private url = "";
-    private aborted = false;
     private requestHeaders = new Headers();
     private responseHeaders = new Headers();
 
@@ -47,16 +45,10 @@ function fakeXhr(send: FetchFn) {
       return this.responseHeaders.get(name);
     }
 
-    abort() {
-      this.aborted = true;
-      this.onabort?.();
-    }
-
     send(body: XMLHttpRequestBodyInit) {
       void (async () => {
         try {
           const response = await send(this.url, { method: this.method, headers: this.requestHeaders, body });
-          if (this.aborted) return;
           this.upload.onprogress?.({ lengthComputable: true, loaded: 1, total: 2 });
           this.upload.onprogress?.({ lengthComputable: true, loaded: 2, total: 2 });
           this.status = response.status;
@@ -65,7 +57,7 @@ function fakeXhr(send: FetchFn) {
           this.responseText = await response.text();
           this.onload?.();
         } catch {
-          if (!this.aborted) this.onerror?.();
+          this.onerror?.();
         }
       })();
     }
