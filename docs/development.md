@@ -25,6 +25,24 @@ cd apps/api
 ./mvnw verify            # tests run on an in-memory H2 database
 ```
 
+## Demo audio
+
+Each demo scenario in `apps/api/src/main/resources/demo/scenarios` has its speech in
+`demo/audio/<scenario>.mp3`, which `DemoSeeder` stores for the seeded visits. After
+changing a scenario's text, regenerate the audio and the utterance timings with
+[Piper](https://github.com/OHF-Voice/piper1-gpl):
+
+```sh
+python3 -m venv .venv-demo-audio && . .venv-demo-audio/bin/activate
+pip install -r scripts/demo-audio/requirements.txt
+python scripts/demo-audio/generate.py --voices /path/to/voices
+```
+
+`--voices` is a folder holding the `en_US-joe-medium` and `en_US-kristin-medium`
+`.onnx` and `.onnx.json` files from `rhasspy/piper-voices` (both permit
+redistribution; see the README). The script prints a table of the segment times.
+Only `start` and `end` change in the scenario files; the notes cite lines by index.
+
 ## Web
 
 Node 22. The dev server proxies `/api` to `http://localhost:8080`; point it

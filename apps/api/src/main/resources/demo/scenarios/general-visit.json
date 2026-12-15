@@ -6,210 +6,210 @@
       "index": 0,
       "speaker": "DOCTOR",
       "start": 0.5,
-      "end": 6.3,
+      "end": 5.0,
       "text": "Good morning. Come on in and have a seat. What brings you in today?"
     },
     {
       "index": 1,
       "speaker": "PATIENT",
-      "start": 6.7,
-      "end": 14.4,
+      "start": 5.4,
+      "end": 10.7,
       "text": "Hi, doctor. I've been feeling run down for a few weeks, and I wanted to get a general check-up."
     },
     {
       "index": 2,
       "speaker": "DOCTOR",
-      "start": 14.8,
-      "end": 20.6,
+      "start": 11.0,
+      "end": 16.9,
       "text": "Okay. Run down how? Is it more tiredness, or are you actually sleeping badly?"
     },
     {
       "index": 3,
       "speaker": "PATIENT",
-      "start": 21.0,
-      "end": 28.3,
+      "start": 17.4,
+      "end": 22.2,
       "text": "Both, really. I fall asleep fine but I wake up around three and can't get back to sleep."
     },
     {
       "index": 4,
       "speaker": "DOCTOR",
-      "start": 28.7,
-      "end": 31.9,
+      "start": 22.8,
+      "end": 24.8,
       "text": "How long has that been going on?"
     },
     {
       "index": 5,
       "speaker": "PATIENT",
-      "start": 32.3,
-      "end": 36.6,
+      "start": 25.1,
+      "end": 28.5,
       "text": "Maybe a month. It started around when work got busy."
     },
     {
       "index": 6,
       "speaker": "DOCTOR",
-      "start": 37.0,
-      "end": 40.5,
+      "start": 28.9,
+      "end": 31.6,
       "text": "Any changes in your appetite or your weight?"
     },
     {
       "index": 7,
       "speaker": "PATIENT",
-      "start": 40.9,
-      "end": 47.1,
+      "start": 32.0,
+      "end": 37.4,
       "text": "My appetite is fine. I think I've gained a couple of pounds, but nothing dramatic."
     },
     {
       "index": 8,
       "speaker": "DOCTOR",
-      "start": 47.5,
-      "end": 50.3,
+      "start": 37.7,
+      "end": 41.2,
       "text": "Any headaches, dizziness, or trouble concentrating?"
     },
     {
       "index": 9,
       "speaker": "PATIENT",
-      "start": 50.7,
-      "end": 57.3,
+      "start": 41.7,
+      "end": 45.8,
       "text": "I get the odd headache in the afternoon, and I've been forgetting small things at work."
     },
     {
       "index": 10,
       "speaker": "DOCTOR",
-      "start": 57.7,
-      "end": 62.0,
+      "start": 46.4,
+      "end": 49.8,
       "text": "Are you taking any medications or supplements at the moment?"
     },
     {
       "index": 11,
       "speaker": "PATIENT",
-      "start": 62.4,
-      "end": 67.5,
+      "start": 50.1,
+      "end": 54.6,
       "text": "Just a daily multivitamin, and ibuprofen now and then for the headaches."
     },
     {
       "index": 12,
       "speaker": "DOCTOR",
-      "start": 67.9,
-      "end": 70.7,
+      "start": 55.1,
+      "end": 56.9,
       "text": "How often is now and then?"
     },
     {
       "index": 13,
       "speaker": "PATIENT",
-      "start": 71.1,
-      "end": 73.1,
+      "start": 57.3,
+      "end": 58.8,
       "text": "Maybe twice a week."
     },
     {
       "index": 14,
       "speaker": "DOCTOR",
-      "start": 73.5,
-      "end": 76.7,
+      "start": 59.1,
+      "end": 62.1,
       "text": "Alright. Any allergies I should know about?"
     },
     {
       "index": 15,
       "speaker": "PATIENT",
-      "start": 77.1,
-      "end": 82.2,
+      "start": 62.6,
+      "end": 66.3,
       "text": "Penicillin gives me a rash. That's the only one I know of."
     },
     {
       "index": 16,
       "speaker": "DOCTOR",
-      "start": 82.6,
-      "end": 86.1,
+      "start": 66.9,
+      "end": 70.1,
       "text": "Good to know. How about caffeine and alcohol?"
     },
     {
       "index": 17,
       "speaker": "PATIENT",
-      "start": 86.5,
-      "end": 91.9,
+      "start": 70.4,
+      "end": 74.8,
       "text": "Two coffees a day, sometimes three. A glass of wine on the weekends."
     },
     {
       "index": 18,
       "speaker": "DOCTOR",
-      "start": 92.3,
-      "end": 98.1,
+      "start": 75.3,
+      "end": 80.1,
       "text": "And how would you describe your mood lately? Any low days, or feeling anxious?"
     },
     {
       "index": 19,
       "speaker": "PATIENT",
-      "start": 98.5,
-      "end": 103.6,
+      "start": 80.5,
+      "end": 85.6,
       "text": "A bit anxious, mostly about deadlines. Nothing that stops me from functioning."
     },
     {
       "index": 20,
       "speaker": "DOCTOR",
-      "start": 104.0,
-      "end": 112.1,
+      "start": 85.9,
+      "end": 91.3,
       "text": "Thank you for being open about that. Let me check your blood pressure and listen to your heart and lungs."
     },
     {
       "index": 21,
       "speaker": "PATIENT",
-      "start": 112.5,
-      "end": 114.0,
+      "start": 91.8,
+      "end": 92.5,
       "text": "Sure."
     },
     {
       "index": 22,
       "speaker": "DOCTOR",
-      "start": 114.4,
-      "end": 122.9,
+      "start": 93.1,
+      "end": 100.3,
       "text": "Blood pressure is one thirty over eighty-four, a little higher than I'd like. Heart sounds normal and your lungs are clear."
     },
     {
       "index": 23,
       "speaker": "PATIENT",
-      "start": 123.3,
-      "end": 126.8,
+      "start": 100.7,
+      "end": 103.4,
       "text": "Is the blood pressure something to worry about?"
     },
     {
       "index": 24,
       "speaker": "DOCTOR",
-      "start": 127.2,
-      "end": 136.4,
+      "start": 103.9,
+      "end": 110.9,
       "text": "Not yet, but we'll recheck it in a few weeks. I'd like to order bloodwork to check your thyroid, iron and blood sugar."
     },
     {
       "index": 25,
       "speaker": "PATIENT",
-      "start": 136.8,
-      "end": 138.4,
+      "start": 111.3,
+      "end": 112.7,
       "text": "That sounds fine."
     },
     {
       "index": 26,
       "speaker": "DOCTOR",
-      "start": 138.8,
-      "end": 145.4,
+      "start": 113.0,
+      "end": 119.0,
       "text": "In the meantime, try cutting caffeine after noon, keep a regular bedtime, and limit the ibuprofen."
     },
     {
       "index": 27,
       "speaker": "PATIENT",
-      "start": 145.8,
-      "end": 148.2,
+      "start": 119.5,
+      "end": 121.1,
       "text": "Okay, I can do that."
     },
     {
       "index": 28,
       "speaker": "DOCTOR",
-      "start": 148.6,
-      "end": 154.8,
+      "start": 121.7,
+      "end": 126.1,
       "text": "Let's book a follow-up in four weeks to review the results and recheck the pressure."
     },
     {
       "index": 29,
       "speaker": "PATIENT",
-      "start": 155.2,
-      "end": 156.8,
+      "start": 126.5,
+      "end": 127.6,
       "text": "Thank you, doctor."
     }
   ],

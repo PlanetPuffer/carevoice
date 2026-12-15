@@ -42,6 +42,7 @@ All notable changes to this project are documented here. The format follows
 ### Changed
 - API: each seeded demo visit with a recording now names its transcript scenario explicitly, and its reason describes that visit. The seed gives Robert Hale a head-to-toe assessment (the scenario names him) and no longer seeds a report for Grant Whitaker.
 - GitHub Actions: the `stack` job is now `e2e`. It runs the same smoke checks (security headers, sign-in through nginx) and then the Playwright tests against the same stack.
+- API: each seeded demo recording now plays speech that matches its scenario transcript (`demo/audio/<scenario>.mp3`, synthesized with Piper), and the scenario utterance timings come from that audio, so clicking a transcript line seeks to the words it shows. The generic sample clip is removed. `scripts/demo-audio` regenerates the audio and timings.
 - API: demo mode writes realistic clinical notes for the sample visits instead of pasted transcript lines.
 - API: `POST /api/transcripts/{id}/swap-speakers` returns `409` once any report of the visit is signed, so the evidence a signed report cites cannot be relabelled. The web app hides "Swap speakers" on those visits.
 - Docker Compose: the API is no longer published to the host; reach it through the web service at `/api`.

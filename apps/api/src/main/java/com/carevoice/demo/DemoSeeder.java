@@ -44,7 +44,6 @@ import org.springframework.transaction.annotation.Transactional;
 public class DemoSeeder implements ApplicationRunner {
 
     static final String DEMO_PASSWORD = "carevoice-demo";
-    private static final String SAMPLE_AUDIO = "sample-visit.mp3";
 
     private static final Logger log = LoggerFactory.getLogger(DemoSeeder.class);
 
@@ -168,12 +167,13 @@ public class DemoSeeder implements ApplicationRunner {
         log.info("Seeded {} demo doctors", DOCTORS.size());
     }
 
-    // Every seeded recording plays the same sample clip; its transcript is the scenario named for the visit.
+    // Each seeded recording plays demo/audio/<scenario>.mp3, the speech its transcript was timed from.
     private void seedReport(Doctor doctor, Encounter encounter, SeedReport spec) {
         Instant recordedAt = encounter.getStartedAt().plus(30, ChronoUnit.MINUTES);
-        List<Utterance> utterances = scenarios.byId(spec.scenario()).utterances();
+        String scenarioId = spec.scenario();
+        List<Utterance> utterances = scenarios.byId(scenarioId).utterances();
         Recording recording = recordings.save(new Recording(doctor.getId(), encounter.getId(), "audio/mpeg",
-                SAMPLE_AUDIO, storeSampleAudio(doctor.getId()), utterances.get(utterances.size() - 1).end(),
+                scenarioId + ".mp3", storeDemoAudio(doctor.getId(), scenarioId), utterances.get(utterances.size() - 1).end(),
                 recordedAt));
         Transcript transcript = transcripts.save(
                 new Transcript(recording.getId(), encounter.getId(), utterances, recordedAt));
@@ -195,11 +195,11 @@ public class DemoSeeder implements ApplicationRunner {
         }
     }
 
-    private String storeSampleAudio(long doctorId) {
-        try (InputStream in = new ClassPathResource("demo/" + SAMPLE_AUDIO).getInputStream()) {
+    private String storeDemoAudio(long doctorId, String scenarioId) {
+        try (InputStream in = new ClassPathResource("demo/audio/" + scenarioId + ".mp3").getInputStream()) {
             return storage.store(doctorId, "mp3", in);
         } catch (IOException e) {
-            throw new UncheckedIOException("Cannot read the demo audio clip", e);
+            throw new UncheckedIOException("Cannot read the demo audio for " + scenarioId, e);
         }
     }
 }

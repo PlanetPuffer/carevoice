@@ -173,3 +173,7 @@ All patients, visits and transcripts in the demo are fictional.
 
 No licence is granted. The code is copyright its authors, the hackathon team
 and later contributors, and is shared here for viewing.
+
+The demo visit audio is synthetic speech made with [Piper](https://github.com/OHF-Voice/piper1-gpl)
+using the `en_US-joe-medium` voice (CC0) and the `en_US-kristin-medium` voice
+(public domain, trained on LibriVox recordings) from `rhasspy/piper-voices`. Neither licence requires a credit.

@@ -11,203 +11,203 @@
       "index": 0,
       "speaker": "DOCTOR",
       "start": 0.5,
-      "end": 7.1,
+      "end": 5.6,
       "text": "Hello, I'm glad you came in right away. Tell me what's been happening with your chest."
     },
     {
       "index": 1,
       "speaker": "PATIENT",
-      "start": 7.5,
-      "end": 15.6,
+      "start": 6.0,
+      "end": 10.9,
       "text": "I started getting a pressure in the middle of my chest this morning while I was walking to the bus."
     },
     {
       "index": 2,
       "speaker": "DOCTOR",
-      "start": 16.0,
-      "end": 20.7,
+      "start": 11.2,
+      "end": 15.1,
       "text": "Can you describe the pressure? Is it sharp, dull, or squeezing?"
     },
     {
       "index": 3,
       "speaker": "PATIENT",
-      "start": 21.1,
-      "end": 26.2,
+      "start": 15.6,
+      "end": 20.0,
       "text": "Squeezing, like a tight band. It's about a six out of ten."
     },
     {
       "index": 4,
       "speaker": "DOCTOR",
-      "start": 26.6,
-      "end": 30.9,
+      "start": 20.6,
+      "end": 24.6,
       "text": "Does it spread anywhere, like your arm, jaw, or back?"
     },
     {
       "index": 5,
       "speaker": "PATIENT",
-      "start": 31.3,
-      "end": 37.5,
+      "start": 25.0,
+      "end": 28.5,
       "text": "It goes into my left arm a little, and I feel it in my jaw."
     },
     {
       "index": 6,
       "speaker": "DOCTOR",
-      "start": 37.9,
-      "end": 40.3,
+      "start": 28.9,
+      "end": 30.5,
       "text": "How long did it last?"
     },
     {
       "index": 7,
       "speaker": "PATIENT",
-      "start": 40.7,
-      "end": 47.3,
+      "start": 30.9,
+      "end": 36.0,
       "text": "About ten minutes, then it eased when I sat down. It came back an hour later."
     },
     {
       "index": 8,
       "speaker": "DOCTOR",
-      "start": 47.7,
-      "end": 52.0,
+      "start": 36.3,
+      "end": 41.4,
       "text": "Any shortness of breath, sweating, nausea, or lightheadedness with it?"
     },
     {
       "index": 9,
       "speaker": "PATIENT",
-      "start": 52.4,
-      "end": 57.8,
+      "start": 41.9,
+      "end": 45.6,
       "text": "Yes, I was sweaty and a bit short of breath the first time."
     },
     {
       "index": 10,
       "speaker": "DOCTOR",
-      "start": 58.2,
-      "end": 62.1,
+      "start": 46.2,
+      "end": 48.9,
       "text": "Have you ever had chest pain like this before?"
     },
     {
       "index": 11,
       "speaker": "PATIENT",
-      "start": 62.5,
-      "end": 69.8,
+      "start": 49.2,
+      "end": 54.9,
       "text": "Something milder a few weeks ago when I carried groceries up the stairs, but it went away fast."
     },
     {
       "index": 12,
       "speaker": "DOCTOR",
-      "start": 70.2,
-      "end": 74.5,
+      "start": 55.3,
+      "end": 59.1,
       "text": "Do you have high blood pressure, diabetes, or high cholesterol?"
     },
     {
       "index": 13,
       "speaker": "PATIENT",
-      "start": 74.9,
-      "end": 80.3,
+      "start": 59.5,
+      "end": 65.3,
       "text": "High cholesterol. I take a statin. My blood pressure was borderline last year."
     },
     {
       "index": 14,
       "speaker": "DOCTOR",
-      "start": 80.7,
-      "end": 83.5,
+      "start": 65.6,
+      "end": 68.1,
       "text": "Any family history of heart disease?"
     },
     {
       "index": 15,
       "speaker": "PATIENT",
-      "start": 83.9,
-      "end": 87.4,
+      "start": 68.6,
+      "end": 71.2,
       "text": "My father had a heart attack at fifty-eight."
     },
     {
       "index": 16,
       "speaker": "DOCTOR",
-      "start": 87.8,
-      "end": 89.4,
+      "start": 71.8,
+      "end": 72.7,
       "text": "Do you smoke?"
     },
     {
       "index": 17,
       "speaker": "PATIENT",
-      "start": 89.8,
-      "end": 96.0,
+      "start": 73.0,
+      "end": 77.3,
       "text": "I smoke about half a pack a day, and I've done so for twenty years."
     },
     {
       "index": 18,
       "speaker": "DOCTOR",
-      "start": 96.4,
-      "end": 98.8,
+      "start": 77.7,
+      "end": 80.3,
       "text": "Thank you. Any medication allergies?"
     },
     {
       "index": 19,
       "speaker": "PATIENT",
-      "start": 99.2,
-      "end": 101.6,
+      "start": 80.7,
+      "end": 82.3,
       "text": "Not that I know of."
     },
     {
       "index": 20,
       "speaker": "DOCTOR",
-      "start": 102.0,
-      "end": 109.7,
+      "start": 82.6,
+      "end": 90.9,
       "text": "Your blood pressure is one fifty-two over ninety-six and your pulse is ninety-two. Your oxygen saturation is ninety-six percent."
     },
     {
       "index": 21,
       "speaker": "PATIENT",
-      "start": 110.1,
-      "end": 111.7,
+      "start": 91.4,
+      "end": 92.7,
       "text": "Is that bad?"
     },
     {
       "index": 22,
       "speaker": "DOCTOR",
-      "start": 112.1,
-      "end": 119.4,
+      "start": 93.3,
+      "end": 99.3,
       "text": "It's elevated. I'm going to run an ECG right now and draw blood to check your cardiac enzymes."
     },
     {
       "index": 23,
       "speaker": "PATIENT",
-      "start": 119.8,
-      "end": 122.2,
+      "start": 99.6,
+      "end": 102.0,
       "text": "Okay. Should I be worried?"
     },
     {
       "index": 24,
       "speaker": "DOCTOR",
-      "start": 122.6,
-      "end": 132.6,
+      "start": 102.5,
+      "end": 110.8,
       "text": "I take chest pain with these features seriously, so we'll be careful. I'm giving you an aspirin to chew, and I'll start an IV line."
     },
     {
       "index": 25,
       "speaker": "PATIENT",
-      "start": 133.0,
-      "end": 134.5,
+      "start": 111.2,
+      "end": 112.1,
       "text": "Alright."
     },
     {
       "index": 26,
       "speaker": "DOCTOR",
-      "start": 134.9,
-      "end": 144.9,
+      "start": 112.4,
+      "end": 120.1,
       "text": "The ECG shows some changes that I want the cardiologist to look at. We'll keep you here for monitoring while the blood results come back."
     },
     {
       "index": 27,
       "speaker": "PATIENT",
-      "start": 145.3,
-      "end": 147.7,
+      "start": 120.6,
+      "end": 122.5,
       "text": "Can someone call my wife?"
     },
     {
       "index": 28,
       "speaker": "DOCTOR",
-      "start": 148.1,
-      "end": 151.6,
+      "start": 123.1,
+      "end": 125.5,
       "text": "Of course. We'll do that for you now."
     }
   ],
