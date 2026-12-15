@@ -1,0 +1,182 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+
+export type RecorderState = "idle" | "recording" | "paused" | "stopped";
+
+// The API accepts webm, ogg and mp4 audio; Safari can only record mp4.
+const PREFERRED_TYPES = ["audio/webm;codecs=opus", "audio/webm", "audio/ogg;codecs=opus", "audio/mp4"];
+
+function pickMimeType() {
+  return PREFERRED_TYPES.find((type) => MediaRecorder.isTypeSupported?.(type)) ?? "";
+}
+
+function describe(error: unknown) {
+  const name = error instanceof DOMException || error instanceof Error ? error.name : "";
+  if (name === "NotAllowedError" || name === "SecurityError") {
+    return "Microphone access is blocked. Allow it in your browser's site settings, or upload a file instead.";
+  }
+  if (name === "NotFoundError" || name === "OverconstrainedError") {
+    return "No microphone was found. Connect one, or upload a file instead.";
+  }
+  if (name === "NotReadableError") {
+    return "The microphone is in use by another app.";
+  }
+  return "Recording could not start. Try again, or upload a file instead.";
+}
+
+type Session = {
+  stream: MediaStream;
+  recorder: MediaRecorder;
+  chunks: Blob[];
+  audio: AudioContext | null;
+  frame: number;
+  timer: ReturnType<typeof setInterval>;
+  /** Milliseconds recorded before the current segment. */
+  banked: number;
+  segmentStart: number | null;
+};
+
+function elapsedMs(s: Session) {
+  return s.banked + (s.segmentStart === null ? 0 : performance.now() - s.segmentStart);
+}
+
+export function useRecorder() {
+  const [state, setState] = useState<RecorderState>("idle");
+  const [elapsedSec, setElapsedSec] = useState(0);
+  const [level, setLevel] = useState(0);
+  const [error, setError] = useState<string | null>(null);
+  const session = useRef<Session | null>(null);
+
+  const teardown = useCallback(() => {
+    const s = session.current;
+    if (!s) return;
+    session.current = null;
+    clearInterval(s.timer);
+    cancelAnimationFrame(s.frame);
+    s.stream.getTracks().forEach((track) => track.stop());
+    void s.audio?.close().catch(() => {});
+    setLevel(0);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      const s = session.current;
+      if (s && s.recorder.state !== "inactive") {
+        s.recorder.ondataavailable = null;
+        s.recorder.onstop = null;
+        s.recorder.stop();
+      }
+      teardown();
+    };
+  }, [teardown]);
+
+  const start = useCallback(async () => {
+    if (session.current) return;
+    setError(null);
+    if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
+      setError("This browser cannot record audio. Upload a file instead.");
+      return;
+    }
+
+    let stream: MediaStream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({
+        audio: { echoCancellation: true, noiseSuppression: true },
+      });
+    } catch (e) {
+      setError(describe(e));
+      return;
+    }
+
+    let recorder: MediaRecorder;
+    try {
+      const mimeType = pickMimeType();
+      recorder = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
+    } catch (e) {
+      stream.getTracks().forEach((track) => track.stop());
+      setError(describe(e));
+      return;
+    }
+
+    const s: Session = {
+      stream,
+      recorder,
+      chunks: [],
+      audio: null,
+      frame: 0,
+      timer: setInterval(() => setElapsedSec(Math.floor(elapsedMs(s) / 1000)), 250),
+      banked: 0,
+      segmentStart: performance.now(),
+    };
+    session.current = s;
+    recorder.ondataavailable = (event) => {
+      if (event.data.size > 0) s.chunks.push(event.data);
+    };
+
+    // The level meter is a nicety; recording works without Web Audio.
+    try {
+      const audio = new AudioContext();
+      const analyser = audio.createAnalyser();
+      analyser.fftSize = 512;
+      audio.createMediaStreamSource(stream).connect(analyser);
+      const samples = new Uint8Array(analyser.fftSize);
+      const tick = () => {
+        analyser.getByteTimeDomainData(samples);
+        let sum = 0;
+        for (const sample of samples) sum += ((sample - 128) / 128) ** 2;
+        setLevel(Math.min(1, Math.sqrt(sum / samples.length) * 4));
+        s.frame = requestAnimationFrame(tick);
+      };
+      s.audio = audio;
+      s.frame = requestAnimationFrame(tick);
+    } catch {
+      s.audio = null;
+    }
+
+    recorder.start(1000);
+    setElapsedSec(0);
+    setState("recording");
+  }, []);
+
+  const pause = useCallback(() => {
+    const s = session.current;
+    if (!s || s.recorder.state !== "recording") return;
+    s.recorder.pause();
+    s.banked = elapsedMs(s);
+    s.segmentStart = null;
+    setElapsedSec(Math.floor(s.banked / 1000));
+    setLevel(0);
+    setState("paused");
+  }, []);
+
+  const resume = useCallback(() => {
+    const s = session.current;
+    if (!s || s.recorder.state !== "paused") return;
+    s.recorder.resume();
+    s.segmentStart = performance.now();
+    setState("recording");
+  }, []);
+
+  const stop = useCallback(() => {
+    const s = session.current;
+    if (!s) return Promise.reject(new Error("Not recording"));
+    return new Promise<Blob>((resolve) => {
+      s.recorder.onstop = () => {
+        const type = (s.recorder.mimeType || s.chunks[0]?.type || "audio/webm").split(";")[0];
+        resolve(new Blob(s.chunks, { type }));
+      };
+      setElapsedSec(Math.floor(elapsedMs(s) / 1000));
+      s.recorder.stop();
+      teardown();
+      setState("stopped");
+    });
+  }, [teardown]);
+
+  const reset = useCallback(() => {
+    if (session.current) return;
+    setElapsedSec(0);
+    setError(null);
+    setState("idle");
+  }, []);
+
+  return { state, start, pause, resume, stop, reset, elapsedSec, level, error };
+}
