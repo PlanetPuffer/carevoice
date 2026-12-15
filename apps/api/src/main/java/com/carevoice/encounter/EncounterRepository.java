@@ -13,9 +13,8 @@ public interface EncounterRepository extends JpaRepository<Encounter, Long> {
 
     Optional<Encounter> findByIdAndDoctorId(long id, long doctorId);
 
-    // Recordings land in a later migration; their count stays 0 until then.
-    String REPORT_COUNTS = """
-            0L,
+    String COUNTS = """
+            (select count(rec) from Recording rec where rec.encounterId = e.id),
             (select count(r) from Report r where r.encounterId = e.id),
             (select count(r) from Report r
                 where r.encounterId = e.id and r.status = com.carevoice.report.ReportStatus.SIGNED)
@@ -23,7 +22,7 @@ public interface EncounterRepository extends JpaRepository<Encounter, Long> {
 
     @Query("""
             select new com.carevoice.encounter.EncounterDtos$EncounterSummary(e.id, e.reason, e.startedAt,
-            """ + REPORT_COUNTS + """
+            """ + COUNTS + """
             ) from Encounter e
             where e.patientId = :patientId and e.doctorId = :doctorId
             order by e.startedAt desc, e.id desc
@@ -32,7 +31,7 @@ public interface EncounterRepository extends JpaRepository<Encounter, Long> {
 
     @Query("""
             select new com.carevoice.encounter.EncounterDtos$RecentEncounter(e.id, e.reason, e.startedAt,
-            """ + REPORT_COUNTS + """
+            """ + COUNTS + """
             , p.id, p.name)
             from Encounter e join Patient p on p.id = e.patientId
             where e.doctorId = :doctorId
