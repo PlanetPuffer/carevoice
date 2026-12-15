@@ -46,3 +46,10 @@
     font-variant-numeric: tabular-nums;
   }
 }
+
+@layer components {
+  .on-ink :focus-visible {
+    --tw-ring-color: var(--accent);
+    --tw-ring-offset-color: var(--ink);
+  }
+}
