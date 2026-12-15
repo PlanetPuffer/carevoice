@@ -1,0 +1,224 @@
+{
+  "id": "respiratory",
+  "keywords": [
+    "cough",
+    "wheez",
+    "shortness of breath",
+    "asthma",
+    "respiratory",
+    "bronch",
+    "breathing"
+  ],
+  "utterances": [
+    {
+      "index": 0,
+      "speaker": "DOCTOR",
+      "start": 0.5,
+      "end": 6.7,
+      "text": "Hello, thanks for coming in. I understand you've had a cough that won't go away."
+    },
+    {
+      "index": 1,
+      "speaker": "PATIENT",
+      "start": 7.1,
+      "end": 11.4,
+      "text": "Yes, about two weeks now. It's gotten worse at night."
+    },
+    {
+      "index": 2,
+      "speaker": "DOCTOR",
+      "start": 11.8,
+      "end": 16.5,
+      "text": "Is it a dry cough, or are you bringing anything up?"
+    },
+    {
+      "index": 3,
+      "speaker": "PATIENT",
+      "start": 16.9,
+      "end": 23.5,
+      "text": "Mostly dry, but the last few days I'm coughing up some yellowish phlegm in the morning."
+    },
+    {
+      "index": 4,
+      "speaker": "DOCTOR",
+      "start": 23.9,
+      "end": 25.9,
+      "text": "Any fever or chills?"
+    },
+    {
+      "index": 5,
+      "speaker": "PATIENT",
+      "start": 26.3,
+      "end": 33.3,
+      "text": "I had chills and a low fever, maybe thirty-eight, the first three days. It's gone down since."
+    },
+    {
+      "index": 6,
+      "speaker": "DOCTOR",
+      "start": 33.7,
+      "end": 37.6,
+      "text": "Have you noticed any shortness of breath or wheezing?"
+    },
+    {
+      "index": 7,
+      "speaker": "PATIENT",
+      "start": 38.0,
+      "end": 46.1,
+      "text": "When I climb stairs I get winded much faster than usual, and I hear a whistle when I breathe out."
+    },
+    {
+      "index": 8,
+      "speaker": "DOCTOR",
+      "start": 46.5,
+      "end": 51.2,
+      "text": "Any chest pain when you cough or take a deep breath?"
+    },
+    {
+      "index": 9,
+      "speaker": "PATIENT",
+      "start": 51.6,
+      "end": 54.8,
+      "text": "A little tightness, but no sharp pain."
+    },
+    {
+      "index": 10,
+      "speaker": "DOCTOR",
+      "start": 55.2,
+      "end": 59.9,
+      "text": "Do you smoke, or have you been around anyone who does?"
+    },
+    {
+      "index": 11,
+      "speaker": "PATIENT",
+      "start": 60.3,
+      "end": 65.4,
+      "text": "I quit five years ago. My brother smokes but not around me."
+    },
+    {
+      "index": 12,
+      "speaker": "DOCTOR",
+      "start": 65.8,
+      "end": 72.4,
+      "text": "Good for you for quitting. Do you have a history of asthma or any lung conditions?"
+    },
+    {
+      "index": 13,
+      "speaker": "PATIENT",
+      "start": 72.8,
+      "end": 78.2,
+      "text": "I had asthma as a kid. I haven't needed an inhaler in years."
+    },
+    {
+      "index": 14,
+      "speaker": "DOCTOR",
+      "start": 78.6,
+      "end": 82.5,
+      "text": "Has anyone at home or work been sick recently?"
+    },
+    {
+      "index": 15,
+      "speaker": "PATIENT",
+      "start": 82.9,
+      "end": 89.9,
+      "text": "My daughter had a bad cold about three weeks ago. I think I caught it from her."
+    },
+    {
+      "index": 16,
+      "speaker": "DOCTOR",
+      "start": 90.3,
+      "end": 94.2,
+      "text": "Have you tried anything for the cough so far?"
+    },
+    {
+      "index": 17,
+      "speaker": "PATIENT",
+      "start": 94.6,
+      "end": 100.0,
+      "text": "Over-the-counter cough syrup and honey with lemon. It helps a bit with sleeping."
+    },
+    {
+      "index": 18,
+      "speaker": "DOCTOR",
+      "start": 100.4,
+      "end": 102.4,
+      "text": "Any allergies to medication?"
+    },
+    {
+      "index": 19,
+      "speaker": "PATIENT",
+      "start": 102.8,
+      "end": 105.6,
+      "text": "No, none that I know of."
+    },
+    {
+      "index": 20,
+      "speaker": "DOCTOR",
+      "start": 106.0,
+      "end": 112.2,
+      "text": "Okay, let me listen to your chest. Take a few slow, deep breaths for me."
+    },
+    {
+      "index": 21,
+      "speaker": "PATIENT",
+      "start": 112.6,
+      "end": 114.1,
+      "text": "Like this?"
+    },
+    {
+      "index": 22,
+      "speaker": "DOCTOR",
+      "start": 114.5,
+      "end": 124.9,
+      "text": "Yes, thank you. I can hear some wheezing on both sides, and a bit of crackling at the right base. Your oxygen saturation is ninety-five percent."
+    },
+    {
+      "index": 23,
+      "speaker": "PATIENT",
+      "start": 125.3,
+      "end": 126.9,
+      "text": "Is that serious?"
+    },
+    {
+      "index": 24,
+      "speaker": "DOCTOR",
+      "start": 127.3,
+      "end": 136.9,
+      "text": "It's acceptable, but I'd like a chest X-ray to rule out pneumonia. I'm also going to prescribe a short course of a bronchodilator inhaler."
+    },
+    {
+      "index": 25,
+      "speaker": "PATIENT",
+      "start": 137.3,
+      "end": 138.8,
+      "text": "And antibiotics?"
+    },
+    {
+      "index": 26,
+      "speaker": "DOCTOR",
+      "start": 139.2,
+      "end": 145.4,
+      "text": "Let's wait for the X-ray. If it shows an infection, we'll start them right away."
+    },
+    {
+      "index": 27,
+      "speaker": "PATIENT",
+      "start": 145.8,
+      "end": 148.6,
+      "text": "Okay. What should I watch for?"
+    },
+    {
+      "index": 28,
+      "speaker": "DOCTOR",
+      "start": 149.0,
+      "end": 158.6,
+      "text": "If your fever returns, your breathing gets harder, or you feel worse, go to the emergency department. Otherwise, I'll see you in one week."
+    },
+    {
+      "index": 29,
+      "speaker": "PATIENT",
+      "start": 159.0,
+      "end": 160.6,
+      "text": "Understood, thank you."
+    }
+  ]
+}

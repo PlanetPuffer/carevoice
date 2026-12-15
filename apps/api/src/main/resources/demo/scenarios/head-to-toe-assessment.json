@@ -1,0 +1,208 @@
+{
+  "id": "head-to-toe-assessment",
+  "keywords": [
+    "head-to-toe",
+    "head to toe",
+    "assessment",
+    "admission",
+    "nursing"
+  ],
+  "utterances": [
+    {
+      "index": 0,
+      "speaker": "DOCTOR",
+      "start": 0.5,
+      "end": 7.8,
+      "text": "Good afternoon. I'm going to do a full head-to-toe assessment today. Please tell me if anything is uncomfortable."
+    },
+    {
+      "index": 1,
+      "speaker": "PATIENT",
+      "start": 8.2,
+      "end": 9.8,
+      "text": "Okay, that's fine."
+    },
+    {
+      "index": 2,
+      "speaker": "DOCTOR",
+      "start": 10.2,
+      "end": 16.4,
+      "text": "Can you tell me your name and today's date so I can check your orientation?"
+    },
+    {
+      "index": 3,
+      "speaker": "PATIENT",
+      "start": 16.8,
+      "end": 20.0,
+      "text": "I'm Robert Hale, and it's the fourteenth."
+    },
+    {
+      "index": 4,
+      "speaker": "DOCTOR",
+      "start": 20.4,
+      "end": 27.0,
+      "text": "Perfect, alert and oriented. How is your level of pain right now, from zero to ten?"
+    },
+    {
+      "index": 5,
+      "speaker": "PATIENT",
+      "start": 27.4,
+      "end": 30.9,
+      "text": "About a three, mostly in my lower back."
+    },
+    {
+      "index": 6,
+      "speaker": "DOCTOR",
+      "start": 31.3,
+      "end": 41.7,
+      "text": "Let me start with your head and neck. Pupils are equal and reactive to light, no tenderness over the scalp, and no swelling in the neck."
+    },
+    {
+      "index": 7,
+      "speaker": "PATIENT",
+      "start": 42.1,
+      "end": 44.1,
+      "text": "That's good to hear."
+    },
+    {
+      "index": 8,
+      "speaker": "DOCTOR",
+      "start": 44.5,
+      "end": 53.0,
+      "text": "Can you open your mouth and say ahh? Mucous membranes are moist and pink, and no sores that I can see."
+    },
+    {
+      "index": 9,
+      "speaker": "PATIENT",
+      "start": 53.4,
+      "end": 55.8,
+      "text": "Any problems with my throat?"
+    },
+    {
+      "index": 10,
+      "speaker": "DOCTOR",
+      "start": 56.2,
+      "end": 63.9,
+      "text": "No, it looks clear. Now I'll listen to your heart. Regular rhythm, no murmurs, and heart rate is seventy-six."
+    },
+    {
+      "index": 11,
+      "speaker": "PATIENT",
+      "start": 64.3,
+      "end": 67.5,
+      "text": "I felt a flutter earlier this morning."
+    },
+    {
+      "index": 12,
+      "speaker": "DOCTOR",
+      "start": 67.9,
+      "end": 75.6,
+      "text": "Thank you for telling me. I'll note that. Next, your lungs. Take deep breaths in and out for me."
+    },
+    {
+      "index": 13,
+      "speaker": "PATIENT",
+      "start": 76.0,
+      "end": 77.6,
+      "text": "In, and out."
+    },
+    {
+      "index": 14,
+      "speaker": "DOCTOR",
+      "start": 78.0,
+      "end": 86.9,
+      "text": "Breath sounds are clear in all lobes, no wheezing. Respiratory rate is sixteen, and oxygen saturation is ninety-seven percent on room air."
+    },
+    {
+      "index": 15,
+      "speaker": "PATIENT",
+      "start": 87.3,
+      "end": 88.8,
+      "text": "Good."
+    },
+    {
+      "index": 16,
+      "speaker": "DOCTOR",
+      "start": 89.2,
+      "end": 93.9,
+      "text": "Now your abdomen. Any nausea, or changes in your bowel movements?"
+    },
+    {
+      "index": 17,
+      "speaker": "PATIENT",
+      "start": 94.3,
+      "end": 98.6,
+      "text": "No nausea, and my last bowel movement was yesterday morning."
+    },
+    {
+      "index": 18,
+      "speaker": "DOCTOR",
+      "start": 99.0,
+      "end": 104.8,
+      "text": "The abdomen is soft and non-tender with active bowel sounds in all four quadrants."
+    },
+    {
+      "index": 19,
+      "speaker": "PATIENT",
+      "start": 105.2,
+      "end": 108.0,
+      "text": "It doesn't hurt when you press."
+    },
+    {
+      "index": 20,
+      "speaker": "DOCTOR",
+      "start": 108.4,
+      "end": 116.9,
+      "text": "Good. Let me check your arms and legs. Can you squeeze my hands and push against my palms with your feet?"
+    },
+    {
+      "index": 21,
+      "speaker": "PATIENT",
+      "start": 117.3,
+      "end": 118.8,
+      "text": "Like this?"
+    },
+    {
+      "index": 22,
+      "speaker": "DOCTOR",
+      "start": 119.2,
+      "end": 128.4,
+      "text": "Strength is equal on both sides, five out of five. I do see mild swelling around your left ankle, with one plus pitting."
+    },
+    {
+      "index": 23,
+      "speaker": "PATIENT",
+      "start": 128.8,
+      "end": 133.9,
+      "text": "I noticed that yesterday. I thought it was from sitting a lot."
+    },
+    {
+      "index": 24,
+      "speaker": "DOCTOR",
+      "start": 134.3,
+      "end": 143.9,
+      "text": "It could be. Skin is warm and dry, and your pedal pulses are strong. Let me turn you slightly to look at your back."
+    },
+    {
+      "index": 25,
+      "speaker": "PATIENT",
+      "start": 144.3,
+      "end": 147.5,
+      "text": "Be careful, that's where the pain is."
+    },
+    {
+      "index": 26,
+      "speaker": "DOCTOR",
+      "start": 147.9,
+      "end": 160.6,
+      "text": "I'll go slowly. There's no redness or open areas on the skin, and the lower back is tender on the left side. I'll update your care plan and let the doctor know."
+    },
+    {
+      "index": 27,
+      "speaker": "PATIENT",
+      "start": 161.0,
+      "end": 163.4,
+      "text": "Thank you for being thorough."
+    }
+  ]
+}
