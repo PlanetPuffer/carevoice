@@ -1,4 +1,4 @@
-import type { Sex } from "./types";
+import type { Sex, Speaker } from "./types";
 
 const SEX_LABELS: Record<Sex, string> = { FEMALE: "Female", MALE: "Male", OTHER: "Other" };
 
@@ -69,4 +69,17 @@ export function longDate(now = new Date()) {
 
 export function plural(count: number, one: string, many = `${one}s`) {
   return `${count} ${count === 1 ? one : many}`;
+}
+
+/** Seconds as a media clock: "0:07", "12:30", "1:02:05". */
+export function clock(totalSeconds: number) {
+  const seconds = Math.max(0, Math.floor(totalSeconds));
+  const h = Math.floor(seconds / 3600);
+  const m = Math.floor((seconds % 3600) / 60);
+  const s = String(seconds % 60).padStart(2, "0");
+  return h > 0 ? `${h}:${String(m).padStart(2, "0")}:${s}` : `${m}:${s}`;
+}
+
+export function speakerLabel(speaker: Speaker) {
+  return speaker === "DOCTOR" ? "Doctor" : "Patient";
 }

@@ -2,6 +2,7 @@ import { createBrowserRouter, type RouteObject } from "react-router-dom";
 import { DashboardPage } from "@/features/dashboard/DashboardPage";
 import { LoginPage } from "@/features/auth/LoginPage";
 import { RegisterPage } from "@/features/auth/RegisterPage";
+import { PatientProfilePage } from "@/features/patients/PatientProfilePage";
 import { PatientsPage } from "@/features/patients/PatientsPage";
 import { AppShell } from "./AppShell";
 import { NotFoundPage } from "./NotFoundPage";
@@ -24,7 +25,7 @@ export const routes: RouteObject[] = [
         children: [
           { path: "/", element: <DashboardPage /> },
           { path: "/patients", element: <PatientsPage /> },
-          { path: "/patients/:id", element: <PlaceholderPage title="Patient" /> },
+          { path: "/patients/:id", element: <PatientProfilePage /> },
           { path: "/encounters/:id", element: <PlaceholderPage title="Visit" /> },
           { path: "/reports/:id", element: <PlaceholderPage title="Report" /> },
           { path: "/templates", element: <PlaceholderPage title="Templates" /> },
