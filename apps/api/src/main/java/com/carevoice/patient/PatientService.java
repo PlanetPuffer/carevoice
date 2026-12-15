@@ -55,9 +55,7 @@ public class PatientService {
     @Transactional(readOnly = true)
     public PatientDetail detail(long patientId) {
         Patient patient = requireOwned(patientId);
-        List<EncounterSummary> history = encounters
-                .findByPatientIdAndDoctorIdOrderByStartedAtDescIdDesc(patient.getId(), patient.getDoctorId())
-                .stream().map(EncounterSummary::of).toList();
+        List<EncounterSummary> history = encounters.summariesForPatient(patient.getId(), patient.getDoctorId());
         return PatientDetail.of(patient, history);
     }
 
