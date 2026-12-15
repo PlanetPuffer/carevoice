@@ -6,6 +6,7 @@ import { BackLink } from "@/components/BackLink";
 import { EmptyState } from "@/components/EmptyState";
 import { ErrorState } from "@/components/ErrorState";
 import { PageHeader } from "@/components/PageHeader";
+import { RefreshNotice } from "@/components/RefreshNotice";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -28,20 +29,23 @@ export function EncounterPage() {
   const data = encounter.data;
   useDocumentTitle(data ? `${data.patientName} · ${data.reason}` : "Visit");
 
-  if (encounter.error instanceof ApiError && encounter.error.status === 404) return <NotFoundPage />;
-
-  if (encounter.isError) {
-    return (
-      <Card>
-        <ErrorState error={encounter.error} onRetry={() => encounter.refetch()} />
-      </Card>
-    );
+  if (!data) {
+    if (encounter.error instanceof ApiError && encounter.error.status === 404) return <NotFoundPage />;
+    if (encounter.isError) {
+      return (
+        <Card>
+          <ErrorState error={encounter.error} onRetry={() => encounter.refetch()} />
+        </Card>
+      );
+    }
+    return <EncounterSkeleton />;
   }
-
-  if (!data) return <EncounterSkeleton />;
 
   return (
     <>
+      {encounter.isError && (
+        <RefreshNotice onRetry={() => encounter.refetch()} retrying={encounter.isFetching} />
+      )}
       <BackLink to={`/patients/${data.patientId}`}>{data.patientName}</BackLink>
       <PageHeader
         title={data.reason}

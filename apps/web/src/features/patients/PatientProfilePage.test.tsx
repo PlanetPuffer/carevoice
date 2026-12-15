@@ -88,6 +88,22 @@ describe("PatientProfilePage", () => {
     expect(JSON.parse(String(patch[1]?.body))).toMatchObject({ allergies: "Penicillin, latex" });
   });
 
+  it("keeps the profile on screen when a refresh fails", async () => {
+    let gets = 0;
+    mockFetch({
+      ...signIn(),
+      "GET /api/patients/3": () => (++gets === 1 ? json(MARIA) : problem(503, "Service Unavailable", "The server is busy")),
+    });
+    const { queryClient } = renderRoutes(routes, "/patients/3");
+    expect(await screen.findByRole("heading", { name: /Maria Santos/ })).toBeInTheDocument();
+
+    await queryClient.refetchQueries({ queryKey: ["patient", 3] });
+
+    expect(await screen.findByText(/Couldn't refresh/)).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /Maria Santos/ })).toBeInTheDocument();
+    expect(screen.queryByText("Could not load this")).not.toBeInTheDocument();
+  });
+
   it("treats another doctor's patient as missing", async () => {
     mockFetch({ ...signIn(), "GET /api/patients/99": () => problem(404, "Not Found", "Patient not found") });
     renderRoutes(routes, "/patients/99");

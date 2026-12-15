@@ -7,6 +7,7 @@ import { BackLink } from "@/components/BackLink";
 import { EmptyState } from "@/components/EmptyState";
 import { ErrorState } from "@/components/ErrorState";
 import { PageHeader } from "@/components/PageHeader";
+import { RefreshNotice } from "@/components/RefreshNotice";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -55,22 +56,25 @@ export function PatientProfilePage() {
     );
   }
 
-  if (patient.error instanceof ApiError && patient.error.status === 404) return <NotFoundPage />;
-
   const data = patient.data;
+
+  if (!data && patient.error instanceof ApiError && patient.error.status === 404) return <NotFoundPage />;
 
   return (
     <>
       <BackLink to="/patients">Patients</BackLink>
 
-      {patient.isError ? (
-        <Card>
-          <ErrorState error={patient.error} onRetry={() => patient.refetch()} />
-        </Card>
-      ) : !data ? (
-        <ProfileSkeleton />
+      {!data ? (
+        patient.isError ? (
+          <Card>
+            <ErrorState error={patient.error} onRetry={() => patient.refetch()} />
+          </Card>
+        ) : (
+          <ProfileSkeleton />
+        )
       ) : (
         <>
+          {patient.isError && <RefreshNotice onRetry={() => patient.refetch()} retrying={patient.isFetching} />}
           <PageHeader
             title={
               <span className="flex items-center gap-4">
