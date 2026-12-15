@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta charset="UTF-8" />
+<title>{{template}}</title>
+<style>
+  @page {
+    size: A4;
+    margin: 22mm 18mm 24mm 18mm;
+    @bottom-center {
+      content: "{{footer}} \00B7\00A0Page " counter(page) " of " counter(pages);
+      font-family: Helvetica, sans-serif;
+      font-size: 8pt;
+      color: #6b7280;
+    }
+  }
+  body { font-family: Helvetica, sans-serif; font-size: 10.5pt; color: #111827; line-height: 1.45; }
+  .brand { border-bottom: 2pt solid #0d9488; padding-bottom: 8pt; margin-bottom: 14pt; }
+  .mark { display: inline-block; width: 22pt; height: 22pt; background: #0d9488; color: #ffffff;
+          font-weight: bold; font-size: 10pt; line-height: 22pt; text-align: center; border-radius: 5pt; }
+  .name { display: inline-block; font-size: 17pt; font-weight: bold; color: #0d9488; margin-left: 6pt; }
+  h1 { font-size: 18pt; margin: 0 0 10pt 0; }
+  table.patient { width: 100%; border-collapse: collapse; margin-bottom: 8pt; }
+  table.patient td { padding: 2pt 0; vertical-align: top; }
+  table.patient td.k { width: 28%; color: #6b7280; font-weight: bold; }
+  .section { margin-top: 12pt; page-break-inside: avoid; }
+  h2 { font-size: 11.5pt; color: #0d9488; margin: 0 0 3pt 0; }
+  p { margin: 0 0 4pt 0; }
+  ul { margin: 0 0 4pt 0; padding-left: 16pt; }
+  .none { color: #9ca3af; font-style: italic; }
+  .signature { margin-top: 26pt; border-top: 1pt solid #111827; padding-top: 6pt; width: 55%; }
+  .signature .who { font-weight: bold; margin: 0; }
+  .signature .when { color: #6b7280; margin: 0; }
+  .watermark { position: fixed; top: 300pt; left: 40pt; font-size: 130pt; font-weight: bold; color: #e5e7eb;
+               transform: rotate(-35deg); z-index: -1; }
+</style>
+</head>
+<body>
+{{watermark}}
+<div class="brand"><span class="mark">CV</span><span class="name">CareVoice</span></div>
+<h1>{{template}}</h1>
+<table class="patient">
+  <tr><td class="k">Patient</td><td>{{patient}}</td></tr>
+  <tr><td class="k">Date of birth</td><td>{{dob}}</td></tr>
+  <tr><td class="k">Health number</td><td>{{healthNumber}}</td></tr>
+  <tr><td class="k">Encounter</td><td>{{encounter}}</td></tr>
+  <tr><td class="k">Reason</td><td>{{reason}}</td></tr>
+</table>
+{{sections}}
+{{signature}}
+</body>
+</html>

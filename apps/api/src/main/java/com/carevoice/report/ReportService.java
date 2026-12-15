@@ -2,7 +2,10 @@ package com.carevoice.report;
 
 import com.carevoice.ai.ReportFiller;
 import com.carevoice.ai.TranscriptInput;
+import com.carevoice.audit.AuditAction;
+import com.carevoice.audit.AuditService;
 import com.carevoice.auth.CurrentDoctor;
+import com.carevoice.common.ConflictException;
 import com.carevoice.common.NotFoundException;
 import com.carevoice.common.UnprocessableException;
 import com.carevoice.doctor.DoctorDto;
@@ -14,15 +17,18 @@ import com.carevoice.patient.PatientService;
 import com.carevoice.report.ReportDtos.ReportResponse;
 import com.carevoice.report.ReportDtos.ReportSummary;
 import com.carevoice.template.Template;
+import com.carevoice.template.TemplateField;
 import com.carevoice.template.TemplateService;
 import com.carevoice.transcript.Transcript;
 import com.carevoice.transcript.TranscriptRepository;
 import java.time.Instant;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 @Service
 public class ReportService {
@@ -34,11 +40,13 @@ public class ReportService {
     private final PatientService patients;
     private final DoctorRepository doctors;
     private final ReportFiller filler;
+    private final AuditService audit;
+    private final TransactionTemplate tx;
     private final CurrentDoctor current;
 
     ReportService(ReportRepository reports, EncounterService encounters, TemplateService templates,
             TranscriptRepository transcripts, PatientService patients, DoctorRepository doctors,
-            ReportFiller filler, CurrentDoctor current) {
+            ReportFiller filler, AuditService audit, TransactionTemplate tx, CurrentDoctor current) {
         this.reports = reports;
         this.encounters = encounters;
         this.templates = templates;
@@ -46,6 +54,8 @@ public class ReportService {
         this.patients = patients;
         this.doctors = doctors;
         this.filler = filler;
+        this.audit = audit;
+        this.tx = tx;
         this.current = current;
     }
 
@@ -56,19 +66,105 @@ public class ReportService {
                 .orElseThrow(() -> new NotFoundException("Report not found"));
     }
 
-    // Deliberately not transactional: the provider call can take a while and must not hold a connection.
+    // The provider calls below can take a while, so they run outside any transaction.
     public Report generate(long encounterId, long templateId) {
         Encounter encounter = encounters.requireOwned(encounterId);
         Template template = templates.requireVisible(templateId);
-        List<Transcript> ready = transcripts.findReadyByEncounter(encounter.getId());
+        Map<String, FieldValue> values = filler.fill(template.getFields(), readyTranscripts(encounter.getId()));
+        return tx.execute(status -> {
+            Report saved = reports.save(new Report(encounter.getDoctorId(), encounter.getPatientId(),
+                    encounter.getId(), template.getId(), template.getName(), List.copyOf(template.getFields()), values,
+                    Instant.now()));
+            audit.record(saved, AuditAction.CREATED, null, null);
+            return saved;
+        });
+    }
+
+    @Transactional
+    public ReportResponse editField(long reportId, String key, String text) {
+        Report report = lockDraft(reportId);
+        FieldValue current = requireValue(report, key);
+        String edited = text.strip();
+        // Clearing a field makes it "not mentioned" again; otherwise the original citations stay.
+        FieldValue value = edited.isEmpty()
+                ? new FieldValue("", List.of(), true, true)
+                : new FieldValue(edited, current.evidence(), false, true);
+        report.replaceValues(with(report.getValues(), key, value));
+        audit.record(report, AuditAction.FIELD_EDITED, key, null);
+        return toResponse(report);
+    }
+
+    public ReportResponse regenerateField(long reportId, String key) {
+        Report report = requireOwned(reportId);
+        requireDraft(report);
+        TemplateField field = requireField(report, key);
+        FieldValue fresh = filler.fill(List.of(field), readyTranscripts(report.getEncounterId()))
+                .getOrDefault(key, FieldValue.missing());
+        return tx.execute(status -> {
+            Report locked = lockDraft(reportId);
+            locked.replaceValues(with(locked.getValues(), key, fresh));
+            audit.record(locked, AuditAction.FIELD_REGENERATED, key, null);
+            return toResponse(locked);
+        });
+    }
+
+    public ReportResponse regenerateAll(long reportId) {
+        Report report = requireOwned(reportId);
+        requireDraft(report);
+        Map<String, FieldValue> fresh = filler.fill(report.getFields(), readyTranscripts(report.getEncounterId()));
+        return tx.execute(status -> {
+            Report locked = lockDraft(reportId);
+            locked.regenerated(fresh, Instant.now());
+            audit.record(locked, AuditAction.REGENERATED, null, null);
+            return toResponse(locked);
+        });
+    }
+
+    @Transactional
+    public ReportResponse sign(long reportId) {
+        Report report = lockDraft(reportId);
+        report.sign(current.id(), Instant.now());
+        audit.record(report, AuditAction.SIGNED, null, null);
+        return toResponse(report);
+    }
+
+    private List<TranscriptInput> readyTranscripts(long encounterId) {
+        List<Transcript> ready = transcripts.findReadyByEncounter(encounterId);
         if (ready.isEmpty()) {
             throw new UnprocessableException("Record or upload audio first");
         }
-        List<TranscriptInput> input = ready.stream()
-                .map(t -> new TranscriptInput(t.getId(), t.getUtterances())).toList();
-        Map<String, FieldValue> values = filler.fill(template.getFields(), input);
-        return reports.save(new Report(encounter.getDoctorId(), encounter.getPatientId(), encounter.getId(),
-                template.getId(), template.getName(), List.copyOf(template.getFields()), values, Instant.now()));
+        return ready.stream().map(t -> new TranscriptInput(t.getId(), t.getUtterances())).toList();
+    }
+
+    /** The one place a signed report is protected: every mutation goes through here first. */
+    private static void requireDraft(Report report) {
+        if (report.isSigned()) {
+            throw new ConflictException("This report is signed and can no longer be changed");
+        }
+    }
+
+    private Report lockDraft(long reportId) {
+        Report report = reports.findForUpdate(reportId, current.id())
+                .orElseThrow(() -> new NotFoundException("Report not found"));
+        requireDraft(report);
+        return report;
+    }
+
+    private static TemplateField requireField(Report report, String key) {
+        return report.getFields().stream().filter(f -> f.key().equals(key)).findFirst()
+                .orElseThrow(() -> new NotFoundException("Field not found"));
+    }
+
+    private static FieldValue requireValue(Report report, String key) {
+        requireField(report, key);
+        FieldValue value = report.getValues().get(key);
+        return value == null ? FieldValue.missing() : value;
+    }
+
+    private static Map<String, FieldValue> with(Map<String, FieldValue> values, String key, FieldValue value) {
+        Map<String, FieldValue> copy = new LinkedHashMap<>(values);
+        copy.put(key, value);
+        return copy;
     }
 
     @Transactional(readOnly = true)

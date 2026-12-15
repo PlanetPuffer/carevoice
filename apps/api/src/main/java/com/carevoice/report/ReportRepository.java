@@ -1,11 +1,13 @@
 package com.carevoice.report;
 
 import com.carevoice.report.ReportDtos.ReportSummary;
+import jakarta.persistence.LockModeType;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -18,6 +20,11 @@ public interface ReportRepository extends JpaRepository<Report, Long> {
             """;
 
     Optional<Report> findByIdAndDoctorId(long id, long doctorId);
+
+    /** Serialises writers, so a sign-off can never interleave with an edit. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select r from Report r where r.id = :id and r.doctorId = :doctorId")
+    Optional<Report> findForUpdate(@Param("id") long id, @Param("doctorId") long doctorId);
 
     long countByDoctorIdAndStatus(long doctorId, ReportStatus status);
 

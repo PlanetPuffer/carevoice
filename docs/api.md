@@ -133,6 +133,26 @@ assessment, Patient after-visit summary) plus their own.
 `PUT` and `DELETE` on a built-in template return `409`; on another doctor's
 template, `404`.
 
+### Importing a template from a document
+
+`POST /api/templates/extract` takes a multipart `file` (`.docx`, `.pdf` or
+`.txt`, up to 5 MB) and returns a proposal, `{ name, description, fields }`,
+without saving anything. Review it, then send it to `POST /api/templates`.
+Field keys are the labels in lower snake_case, with `_2`, `_3` added to
+repeated labels.
+
+| Status | When |
+|---|---|
+| `415` | Not a docx, pdf or txt file. |
+| `422` | The file is empty or cannot be read, a PDF has no text layer ("No text found; is this a scanned image?"), or no sections were found. |
+| `413` | Larger than 5 MB. |
+| `502` | The AI provider failed. |
+
+Without `OPENAI_API_KEY` sections are the lines that end in a colon (`History:`)
+or are written in capitals (`PLAN`), plus Word headings; the template name comes
+from the file name. With a key, OpenAI proposes the name, description and
+fields, including which are lists.
+
 ## Reports
 
 A report is generated from an encounter's transcripts and a template. It keeps a
@@ -161,6 +181,42 @@ true when a transcript was added to the encounter after the report was generated
 | `POST` | `/api/encounters/{id}/reports` | `{ "templateId" }` (built-in or own). `201` with the report. `422` ("Record or upload audio first") when the encounter has no transcript. `502` if the AI provider fails. |
 | `GET` | `/api/reports?status=` | Report summaries (`id, encounterId, patientId, patientName, templateName, status, generatedAt, signedAt`), newest first. `status` is `DRAFT` or `SIGNED`. |
 | `GET` | `/api/reports/{id}` | The full report. |
+| `PATCH` | `/api/reports/{id}/fields/{key}` | `{ "text" }` replaces one field's text. The field becomes `edited: true`; its evidence is kept, so text typed into a field with no citations stays uncited. Blank text marks the field not mentioned. `404` for a key the report does not have. |
+| `POST` | `/api/reports/{id}/fields/{key}/regenerate` | Fills that one field again from every transcript of the encounter and clears `edited`. Other fields are untouched. |
+| `POST` | `/api/reports/{id}/regenerate` | Fills every field again, discarding edits, and resets `generatedAt` (so `hasNewerRecordings` clears). |
+| `POST` | `/api/reports/{id}/sign` | Signs the report as the signed-in doctor: `status` `SIGNED`, `signedAt`, `signedBy`. |
+| `GET` | `/api/reports/{id}/export?format=pdf\|docx` | The report as a file attachment; see below. `400` for any other format. |
+| `GET` | `/api/reports/{id}/audit` | The report's history, oldest first. |
+
+Editing and regenerating call the AI provider where needed, so they can return
+`422` (no transcript) or `502` (provider failure); a failure changes nothing.
+
+### Signing
+
+A signed report is locked. `PATCH`, either `regenerate` and a second `sign`
+return `409` and leave the stored values as they were. Reading and exporting
+still work.
+
+### Export
+
+The PDF and DOCX hold a header, the patient block (name, date of birth, health
+number, encounter date and reason), one section per template field and a footer
+with the page number. Fields that were not mentioned show "Not mentioned". A
+draft is marked DRAFT (a watermark in the PDF, a page header repeated on every page of the DOCX); a
+signed report ends with the signer and time. The file is named
+`carevoice-<patient>-<template>-<yyyy-mm-dd>.<ext>`, using the report's
+generation date, with the names reduced to lowercase ASCII and hyphens.
+
+The PDF uses the standard Helvetica font, so characters outside Latin-1 (for
+example Chinese names) appear as `#` in the PDF; the DOCX keeps them.
+
+### Audit
+
+`GET /api/reports/{id}/audit` returns events like
+`{ id, action, fieldKey, detail, doctorName, at }`. `action` is `CREATED`,
+`FIELD_EDITED`, `FIELD_REGENERATED`, `REGENERATED`, `SIGNED` or `EXPORTED`;
+`fieldKey` is set for the two field actions, and `detail` holds the export format
+for `EXPORTED`.
 
 Without `OPENAI_API_KEY` the API runs in demo mode: reports are filled by
 matching keywords in the transcript, deterministically and offline. With a key,
