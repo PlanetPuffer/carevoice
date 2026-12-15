@@ -37,6 +37,16 @@ public class ProblemHandler extends ResponseEntityExceptionHandler {
         return problem(HttpStatus.UNPROCESSABLE_ENTITY, e.getMessage());
     }
 
+    @ExceptionHandler(UnsupportedMediaException.class)
+    ProblemDetail unsupportedMedia(UnsupportedMediaException e) {
+        return problem(HttpStatus.UNSUPPORTED_MEDIA_TYPE, e.getMessage());
+    }
+
+    @ExceptionHandler(PayloadTooLargeException.class)
+    ProblemDetail payloadTooLarge(PayloadTooLargeException e) {
+        return problem(HttpStatus.PAYLOAD_TOO_LARGE, e.getMessage());
+    }
+
     @ExceptionHandler(UpstreamException.class)
     ProblemDetail upstream(UpstreamException e) {
         log.warn("Upstream failure", e);
