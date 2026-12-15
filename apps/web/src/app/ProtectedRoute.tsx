@@ -21,6 +21,7 @@ export function ProtectedRoute() {
 
 export function GuestOnly() {
   const { doctor, ready } = useAuth();
-  if (ready && doctor) return <Navigate to="/" replace />;
+  if (!ready) return null;
+  if (doctor) return <Navigate to="/" replace />;
   return <Outlet />;
 }
