@@ -48,7 +48,7 @@ public class DemoSeeder implements ApplicationRunner {
 
     private static final Logger log = LoggerFactory.getLogger(DemoSeeder.class);
 
-    private record SeedReport(String template, boolean signed) {}
+    private record SeedReport(String template, String scenario, boolean signed) {}
 
     private record SeedEncounter(String reason, int daysAgo, SeedReport report) {
 
@@ -57,12 +57,12 @@ public class DemoSeeder implements ApplicationRunner {
         }
     }
 
-    private static SeedReport draft(String template) {
-        return new SeedReport(template, false);
+    private static SeedReport draft(String template, String scenario) {
+        return new SeedReport(template, scenario, false);
     }
 
-    private static SeedReport signed(String template) {
-        return new SeedReport(template, true);
+    private static SeedReport signed(String template, String scenario) {
+        return new SeedReport(template, scenario, true);
     }
 
     private record SeedPatient(String name, String dateOfBirth, Sex sex, String healthNumber, String allergies,
@@ -75,41 +75,42 @@ public class DemoSeeder implements ApplicationRunner {
                     new SeedPatient("Maria Santos", "1984-06-02", Sex.FEMALE, "FM-482913", "Penicillin",
                             "Prefers morning appointments",
                             List.of(new SeedEncounter("Annual check-up and fatigue", 21),
-                                    new SeedEncounter("Cough and wheezing for two weeks", 2, draft("SOAP")))),
+                                    new SeedEncounter("Cough and wheezing for two weeks", 2, draft("SOAP", "respiratory")))),
                     new SeedPatient("Tom Okafor", "1971-11-19", Sex.MALE, "FM-300155", "None known",
                             "Former smoker, quit 2019",
                             List.of(new SeedEncounter("Blood pressure follow-up", 9))),
                     new SeedPatient("Lena Fischer", "1996-02-27", Sex.FEMALE, "FM-771204", "Latex",
                             "",
-                            List.of(new SeedEncounter("Persistent lower back pain", 5, draft("General note")),
-                                    new SeedEncounter("Physiotherapy review", 1, signed("General note")))),
+                            List.of(new SeedEncounter("Tiredness and poor sleep", 5, draft("General note", "general-visit")),
+                                    new SeedEncounter("Tiredness, sleep and blood pressure", 1, signed("General note", "general-visit")))),
                     new SeedPatient("Jonas Ruiz", "1959-08-08", Sex.MALE, "FM-120987", "Sulfa drugs",
                             "Type 2 diabetes, metformin",
                             List.of(new SeedEncounter("Diabetes review", 14))))),
             new SeedDoctor("Dr. Bilal Rahman", "dr.b@carevoice.dev", "Internal Medicine", List.of(
                     new SeedPatient("Harriet Lowe", "1948-03-30", Sex.FEMALE, "IM-558201", "Iodine contrast",
                             "Lives alone, daughter is next of kin",
-                            List.of(new SeedEncounter("Admission head-to-toe assessment", 3, draft("Head-to-Toe assessment")),
+                            List.of(new SeedEncounter("General check-up, feeling run down", 3, draft("General note", "general-visit")),
                                     new SeedEncounter("Medication review", 12))),
                     new SeedPatient("Daniel Park", "1990-12-05", Sex.MALE, "IM-664310", "None known",
                             "",
-                            List.of(new SeedEncounter("Shortness of breath on exertion", 4, signed("SOAP")))),
+                            List.of(new SeedEncounter("Cough and breathlessness on stairs", 4, signed("SOAP", "respiratory")))),
                     new SeedPatient("Priya Nair", "1977-07-14", Sex.FEMALE, "IM-209846", "Codeine",
                             "Hypothyroidism",
                             List.of(new SeedEncounter("Thyroid panel results", 8),
-                                    new SeedEncounter("Joint pain and stiffness", 1, draft("Patient after-visit summary")),
+                                    new SeedEncounter("Tiredness and poor sleep", 1, draft("Patient after-visit summary", "general-visit")),
                                     new SeedEncounter("Annual physical", 40))))),
             new SeedDoctor("Dr. Camila Ortiz", "dr.c@carevoice.dev", "Emergency Medicine", List.of(
                     new SeedPatient("Robert Hale", "1962-01-23", Sex.MALE, "EM-901377", "None known",
                             "Statin for high cholesterol",
-                            List.of(new SeedEncounter("Chest pain radiating to left arm", 0, draft("SOAP")))),
+                            List.of(new SeedEncounter("Chest pain radiating to left arm", 0, draft("SOAP", "chest-pain")),
+                                    new SeedEncounter("Admission head-to-toe assessment", 1, draft("Head-to-Toe assessment", "head-to-toe-assessment")))),
                     new SeedPatient("Sofia Marin", "2001-09-09", Sex.FEMALE, "EM-415520", "Peanuts",
                             "Carries an epinephrine auto-injector",
-                            List.of(new SeedEncounter("Allergic reaction after dinner", 6, signed("Patient after-visit summary")),
+                            List.of(new SeedEncounter("Cough and wheezing after a cold", 6, signed("Patient after-visit summary", "respiratory")),
                                     new SeedEncounter("Ankle sprain", 30))),
                     new SeedPatient("Grant Whitaker", "1955-05-17", Sex.MALE, "EM-338092", "Aspirin",
                             "",
-                            List.of(new SeedEncounter("Palpitations and dizziness", 2, draft("General note")))))));
+                            List.of(new SeedEncounter("Palpitations and dizziness", 2))))));
 
     private final DoctorRepository doctors;
     private final PatientRepository patients;
@@ -167,10 +168,10 @@ public class DemoSeeder implements ApplicationRunner {
         log.info("Seeded {} demo doctors", DOCTORS.size());
     }
 
-    // Every seeded recording plays the same sample clip; its transcript comes from the scenario matching the reason.
+    // Every seeded recording plays the same sample clip; its transcript is the scenario named for the visit.
     private void seedReport(Doctor doctor, Encounter encounter, SeedReport spec) {
         Instant recordedAt = encounter.getStartedAt().plus(30, ChronoUnit.MINUTES);
-        List<Utterance> utterances = scenarios.pick(encounter.getReason()).utterances();
+        List<Utterance> utterances = scenarios.byId(spec.scenario()).utterances();
         Recording recording = recordings.save(new Recording(doctor.getId(), encounter.getId(), "audio/mpeg",
                 SAMPLE_AUDIO, storeSampleAudio(doctor.getId()), utterances.get(utterances.size() - 1).end(),
                 recordedAt));

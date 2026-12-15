@@ -86,7 +86,7 @@ export function TranscriptView({
 
   return (
     <section aria-label={title} className="border-t first:border-t-0">
-      <div className="sticky top-0 z-10 border-b bg-card/95 px-5 py-3 backdrop-blur supports-[backdrop-filter]:bg-card/85">
+      <div className="sticky top-0 z-10 border-b bg-card px-5 py-3">
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
           <p className="text-sm font-medium text-ink">
             {title}

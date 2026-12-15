@@ -1,0 +1,16 @@
+{
+  "name": "carevoice-e2e",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc -p .",
+    "test": "playwright test --project=e2e",
+    "screenshots": "playwright test --project=screenshots"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.0",
+    "@types/node": "^22.20.8",
+    "typescript": "~5.9"
+  }
+}

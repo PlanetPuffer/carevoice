@@ -36,14 +36,22 @@ All notable changes to this project are documented here. The format follows
 - Web: report editor. Sections sit beside the transcript; selecting a section highlights and scrolls to the exact lines it cites, and each source can be stepped through or opened from the report. Fields can be edited (with a prompt before leaving unsaved changes) or regenerated, and regenerating the whole report waits until open edits are saved or cancelled; and fields that were edited, not mentioned in the visit or have no cited source are marked. Signing asks the doctor to confirm the review, after which the report is read-only with a banner naming who signed it and when. Reports export to PDF or Word under the server's filename, and a history panel lists every change. On tablets the transcript opens in a side panel.
 - Web: template library with the built-in and the doctor's own templates, each showing its fields. Templates can be uploaded from a Word, PDF or text file and reviewed before saving (rename, reorder, add or remove fields), started from scratch, copied, edited and deleted. Built-in templates are read-only.
 - Web: if a screen's code cannot load after an update, the page says CareVoice was updated and offers a reload.
+- Playwright end-to-end tests (`e2e/`) for the full visit flow and for cross-doctor isolation, run against the Docker Compose stack.
+- `docs/architecture.md`, screenshots in `docs/screenshots`, and a full README with the quick start and demo doctors.
 
 ### Changed
+- API: each seeded demo visit with a recording now names its transcript scenario explicitly, and its reason describes that visit. The seed gives Robert Hale a head-to-toe assessment (the scenario names him) and no longer seeds a report for Grant Whitaker.
+- GitHub Actions: the `stack` job is now `e2e`. It runs the same smoke checks (security headers, sign-in through nginx) and then the Playwright tests against the same stack.
 - API: demo mode writes realistic clinical notes for the sample visits instead of pasted transcript lines.
 - API: `POST /api/transcripts/{id}/swap-speakers` returns `409` once any report of the visit is signed, so the evidence a signed report cites cannot be relabelled. The web app hides "Swap speakers" on those visits.
 - Docker Compose: the API is no longer published to the host; reach it through the web service at `/api`.
 - API: `recordingCount` on encounters and the dashboard is now real, and the encounter `recordings` and `transcripts` lists are filled.
 - API: the dashboard draft and signed counts, the patient `draftReportCount`, the encounter report counts and the encounter `reports` list now reflect real reports.
 - API: rebuilt from scratch under the `com.carevoice` package with Flyway migrations, replacing the hackathon backend. The DARP, head-to-toe and summary endpoints are removed.
+
+### Fixed
+- Web: the transcript header no longer shows scrolled lines blurred through it.
+- Docker Compose: nginx now forwards the original `Host` header including the port, so browser sign-in no longer fails the API's same-origin check when the app is served on a port other than 80.
 
 ### Removed
 - Web: the hackathon JavaScript client (`apps/web/client`), replaced by the new app.
