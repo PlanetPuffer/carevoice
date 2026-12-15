@@ -30,7 +30,7 @@ All notable changes to this project are documented here. The format follows
 - GitHub Actions: `web` job that lints, type-checks, tests and builds the web app.
 - `docs/development.md` with local setup for the stack, the API and the web app.
 - Web: patient profile with details, allergies, a visit timeline with recording and report status, editing, and a search across the patient's transcripts that links to the exact line.
-- Web: visit page. Record in the browser (pause, resume, live level) or upload an audio file, with upload progress; the page follows transcription until it finishes and offers a retry when it fails.
+- Web: visit page. Record in the browser (pause, resume, live level) or upload an audio file, with upload progress; the page follows transcription until it finishes and offers a retry when it fails. Leaving the page with a recording that has not been uploaded asks first.
 - Web: transcripts shown as a doctor and patient conversation with timestamps. Clicking a line plays the recording from there, arrow keys move between lines, text can be found within the transcript, speakers can be swapped, and each line has a linkable `#u-<transcriptId>-<index>` anchor.
 - Web: generate a report for a visit from a built-in or uploaded template, and see the visit's reports with their draft or signed status.
 
