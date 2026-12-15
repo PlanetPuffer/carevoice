@@ -39,4 +39,12 @@ public class AudioStorage {
         }
         return path;
     }
+
+    public void delete(String relative) {
+        try {
+            Files.deleteIfExists(resolve(relative));
+        } catch (IOException e) {
+            throw new UncheckedIOException("Could not delete the audio file", e);
+        }
+    }
 }

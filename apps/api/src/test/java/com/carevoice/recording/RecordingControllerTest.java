@@ -53,6 +53,15 @@ class RecordingControllerTest extends IntegrationTest {
     }
 
     @Test
+    void upload_veryLongFilename_isShortenedKeepingTheExtension() throws Exception {
+        MvcResult res = uploadRecording(doctor, encounter, "v".repeat(400) + ".webm", "audio/webm", AUDIO);
+
+        assertThat(res.getResponse().getStatus()).isEqualTo(202);
+        Recording stored = recordingRepository.findById(read(res).get("id").asLong()).orElseThrow();
+        assertThat(stored.getOriginalFilename()).hasSize(255).endsWith(".webm");
+    }
+
+    @Test
     void upload_unsupportedType_415() throws Exception {
         MvcResult byType = uploadRecording(doctor, encounter, "visit.mp3", "application/pdf", AUDIO);
         MvcResult byExtension = uploadRecording(doctor, encounter, "visit.exe", "audio/mpeg", AUDIO);

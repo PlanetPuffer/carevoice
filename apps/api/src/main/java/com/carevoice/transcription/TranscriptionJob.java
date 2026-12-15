@@ -7,11 +7,16 @@ import com.carevoice.recording.RecordingRepository;
 import com.carevoice.recording.RecordingStatus;
 import com.carevoice.transcript.Transcript;
 import com.carevoice.transcript.TranscriptRepository;
+import jakarta.annotation.PreDestroy;
+import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.Executor;
+import java.util.concurrent.ExecutorService;
 import java.util.concurrent.RejectedExecutionException;
+import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
@@ -31,9 +36,19 @@ public class TranscriptionJob {
     // The audio call can take minutes, so database work happens in short transactions around it.
     private final TransactionTemplate tx;
 
+    @Autowired
     TranscriptionJob(RecordingRepository recordings, TranscriptRepository transcripts, EncounterRepository encounters,
-            AudioStorage storage, Transcriber transcriber, @Qualifier("transcriptionExecutor") Executor executor,
-            PlatformTransactionManager txManager) {
+            AudioStorage storage, Transcriber transcriber, PlatformTransactionManager txManager) {
+        // Not a bean: any Executor bean would switch off Boot's default applicationTaskExecutor.
+        // Rejecting beats queueing without limit; the recording is marked failed and the doctor can retry.
+        this(recordings, transcripts, encounters, storage, transcriber, txManager,
+                new ThreadPoolExecutor(2, 2, 0, TimeUnit.SECONDS, new ArrayBlockingQueue<>(50),
+                        Thread.ofPlatform().name("transcription-", 1).factory(),
+                        new ThreadPoolExecutor.AbortPolicy()));
+    }
+
+    TranscriptionJob(RecordingRepository recordings, TranscriptRepository transcripts, EncounterRepository encounters,
+            AudioStorage storage, Transcriber transcriber, PlatformTransactionManager txManager, Executor executor) {
         this.recordings = recordings;
         this.transcripts = transcripts;
         this.encounters = encounters;
@@ -42,6 +57,13 @@ public class TranscriptionJob {
         this.executor = executor;
         this.tx = new TransactionTemplate(txManager);
         this.tx.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
+    }
+
+    @PreDestroy
+    void shutdown() {
+        if (executor instanceof ExecutorService service) {
+            service.shutdown();
+        }
     }
 
     /** Queues the recording for transcription; call after the transaction that wrote it has committed. */

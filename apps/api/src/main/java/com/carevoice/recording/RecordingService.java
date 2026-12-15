@@ -39,6 +39,8 @@ public class RecordingService {
             "audio/x-m4a", "m4a");
     private static final Set<String> EXTENSIONS = Set.copyOf(EXTENSION_BY_TYPE.values());
 
+    private static final int MAX_FILENAME = 255;
+
     private final RecordingRepository recordings;
     private final TranscriptRepository transcripts;
     private final EncounterService encounters;
@@ -84,7 +86,8 @@ public class RecordingService {
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
-        String filename = file.getOriginalFilename() == null ? "recording." + extension : file.getOriginalFilename();
+        deleteIfRolledBack(stored);
+        String filename = displayName(file.getOriginalFilename(), extension);
         Recording saved = recordings.save(
                 new Recording(encounter.getDoctorId(), encounterId, mimeType, filename, stored));
         startAfterCommit(saved.getId());
@@ -127,6 +130,29 @@ public class RecordingService {
                 job.start(recordingId);
             }
         });
+    }
+
+    private void deleteIfRolledBack(String stored) {
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCompletion(int status) {
+                if (status == STATUS_ROLLED_BACK) {
+                    storage.delete(stored);
+                }
+            }
+        });
+    }
+
+    // original_filename is VARCHAR(255); keep the extension when shortening.
+    private static String displayName(String filename, String extension) {
+        if (filename == null || filename.isBlank()) {
+            return "recording." + extension;
+        }
+        if (filename.length() <= MAX_FILENAME) {
+            return filename;
+        }
+        String suffix = "." + extension;
+        return filename.substring(0, MAX_FILENAME - suffix.length()) + suffix;
     }
 
     private static String baseType(String contentType) {
