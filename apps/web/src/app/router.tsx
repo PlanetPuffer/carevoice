@@ -7,7 +7,6 @@ import { PatientProfilePage } from "@/features/patients/PatientProfilePage";
 import { PatientsPage } from "@/features/patients/PatientsPage";
 import { AppShell } from "./AppShell";
 import { NotFoundPage } from "./NotFoundPage";
-import { PlaceholderPage } from "./PlaceholderPage";
 import { GuestOnly, ProtectedRoute } from "./ProtectedRoute";
 
 export const routes: RouteObject[] = [
@@ -28,13 +27,16 @@ export const routes: RouteObject[] = [
           { path: "/patients", element: <PatientsPage /> },
           { path: "/patients/:id", element: <PatientProfilePage /> },
           { path: "/encounters/:id", element: <EncounterPage /> },
-          // The report editor is the heaviest screen, so it loads on first visit.
+          // The editor and template screens are the heaviest, so they load on first visit.
           {
             path: "/reports/:id",
             handle: { wide: true },
             lazy: () => import("@/features/reports/ReportEditorPage").then((m) => ({ Component: m.ReportEditorPage })),
           },
-          { path: "/templates", element: <PlaceholderPage title="Templates" /> },
+          {
+            path: "/templates",
+            lazy: () => import("@/features/templates/TemplatesPage").then((m) => ({ Component: m.TemplatesPage })),
+          },
           { path: "*", element: <NotFoundPage /> },
         ],
       },
