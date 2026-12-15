@@ -14,6 +14,7 @@ import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -52,5 +53,23 @@ public abstract class IntegrationTest {
 
     protected JsonNode read(MvcResult result) throws Exception {
         return json.readTree(result.getResponse().getContentAsString());
+    }
+
+    protected long createPatient(TestDoctor doctor, String name, String healthNumber) throws Exception {
+        MvcResult res = mvc.perform(as(doctor, post("/api/patients")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body(Fixtures.patient(name, healthNumber)))))
+                .andExpect(status().isCreated())
+                .andReturn();
+        return read(res).get("id").asLong();
+    }
+
+    protected long createEncounter(TestDoctor doctor, long patientId, String reason) throws Exception {
+        MvcResult res = mvc.perform(as(doctor, post("/api/patients/" + patientId + "/encounters")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body(Map.of("reason", reason)))))
+                .andExpect(status().isCreated())
+                .andReturn();
+        return read(res).get("id").asLong();
     }
 }
