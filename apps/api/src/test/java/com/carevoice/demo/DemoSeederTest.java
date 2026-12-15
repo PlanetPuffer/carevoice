@@ -23,6 +23,7 @@ import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.http.MediaType;
 
 @SpringBootTest(properties = "carevoice.seed-demo=true")
@@ -88,6 +89,14 @@ class DemoSeederTest extends IntegrationTest {
             assertThat(Files.size(audioStorage.resolve(r.getStoragePath()))).isPositive();
             assertThat(transcriptRepository.findByRecordingId(r.getId())).isPresent();
         });
+        for (var r : recordings) {
+            var scenario = scenarios.match(transcriptRepository.findByRecordingId(r.getId()).orElseThrow().getUtterances())
+                    .orElseThrow();
+            try (var expected = new ClassPathResource("demo/audio/" + scenario.id() + ".mp3").getInputStream()) {
+                assertThat(Files.readAllBytes(audioStorage.resolve(r.getStoragePath()))).isEqualTo(expected.readAllBytes());
+            }
+            assertThat(r.getDurationSec()).isEqualTo(scenario.utterances().get(scenario.utterances().size() - 1).end());
+        }
 
         String token = read(mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
                         .content(body(Map.of("email", "dr.a@carevoice.dev", "password", "carevoice-demo"))))

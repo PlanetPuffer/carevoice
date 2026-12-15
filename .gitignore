@@ -23,3 +23,8 @@ apps/api/data/
 # Logs
 logs/
 *.log
+
+# Demo audio generator
+.venv-demo-audio/
+*.onnx
+*.onnx.json
