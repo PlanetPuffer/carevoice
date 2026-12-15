@@ -1,5 +1,5 @@
 import { LayoutDashboard, LayoutTemplate, LogOut, Users, type LucideIcon } from "lucide-react";
-import { NavLink, Outlet } from "react-router-dom";
+import { NavLink, Outlet, useMatches } from "react-router-dom";
 import { Logo } from "@/components/brand/Logo";
 import { useAuth } from "@/lib/auth";
 import { initials } from "@/lib/format";
@@ -13,6 +13,8 @@ const NAV: { to: string; label: string; icon: LucideIcon; end?: boolean }[] = [
 
 export function AppShell() {
   const { doctor, logout } = useAuth();
+  // Routes with `handle: { wide: true }` need more width than the reading measure, e.g. the three-pane report editor.
+  const wide = useMatches().some((match) => (match.handle as { wide?: boolean } | undefined)?.wide);
 
   return (
     <div className="min-h-screen pl-[72px] lg:pl-64">
@@ -90,7 +92,14 @@ export function AppShell() {
         )}
       </aside>
 
-      <main id="main" tabIndex={-1} className="mx-auto w-full max-w-6xl px-6 py-8 outline-none md:px-8 lg:px-12 lg:py-12">
+      <main
+        id="main"
+        tabIndex={-1}
+        className={cn(
+          "mx-auto w-full px-6 py-8 outline-none md:px-8 lg:py-12",
+          wide ? "max-w-[90rem] xl:px-10" : "max-w-6xl lg:px-12",
+        )}
+      >
         <Outlet />
       </main>
     </div>

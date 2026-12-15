@@ -15,12 +15,28 @@ export function sameUtterance(a: EvidenceRef | null | undefined, b: EvidenceRef 
   return Boolean(a && b && a.transcriptId === b.transcriptId && a.utteranceIndex === b.utteranceIndex);
 }
 
+type RevealOptions = {
+  focus?: boolean;
+  /**
+   * Scroll only this container, centring the line in it. Without it the whole page may scroll,
+   * which moves everything else on screen when the transcript sits in its own pane.
+   */
+  within?: HTMLElement | null;
+};
+
 /** Scrolls a rendered transcript line into view and moves focus to it. Returns false if it is not on the page. */
-export function revealUtterance(ref: EvidenceRef, { focus = true }: { focus?: boolean } = {}) {
+export function revealUtterance(ref: EvidenceRef, { focus = true, within = null }: RevealOptions = {}) {
   const element = document.getElementById(utteranceAnchor(ref));
   if (!element) return false;
   const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-  element.scrollIntoView?.({ block: "center", behavior: reduceMotion ? "auto" : "smooth" });
+  const behavior: ScrollBehavior = reduceMotion ? "auto" : "smooth";
+  if (within) {
+    const offset = element.getBoundingClientRect().top - within.getBoundingClientRect().top;
+    const top = within.scrollTop + offset - (within.clientHeight - element.offsetHeight) / 2;
+    within.scrollTo?.({ top: Math.max(0, top), behavior });
+  } else {
+    element.scrollIntoView?.({ block: "center", behavior });
+  }
   if (focus) element.focus({ preventScroll: true });
   return true;
 }

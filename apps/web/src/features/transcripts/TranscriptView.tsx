@@ -24,6 +24,8 @@ type TranscriptViewProps = {
   highlighted?: EvidenceRef[];
   /** The line currently selected among the highlighted ones. */
   current?: EvidenceRef | null;
+  /** Called when a line is clicked (it also plays from there), e.g. to show what cites it. */
+  onSelect?: (ref: EvidenceRef) => void;
 };
 
 export function TranscriptView({
@@ -34,6 +36,7 @@ export function TranscriptView({
   searchTerm = "",
   highlighted = [],
   current = null,
+  onSelect,
 }: TranscriptViewProps) {
   const queryClient = useQueryClient();
   const hintId = useId();
@@ -124,7 +127,10 @@ export function TranscriptView({
               highlighted={highlighted.some((h) => sameUtterance(h, ref))}
               current={sameUtterance(current, ref)}
               onFocus={() => setFocusIndex(i)}
-              onPlay={() => audio.playFrom(utterance.start)}
+              onPlay={() => {
+                onSelect?.(ref);
+                audio.playFrom(utterance.start);
+              }}
             />
           );
         })}

@@ -28,7 +28,12 @@ export const routes: RouteObject[] = [
           { path: "/patients", element: <PatientsPage /> },
           { path: "/patients/:id", element: <PatientProfilePage /> },
           { path: "/encounters/:id", element: <EncounterPage /> },
-          { path: "/reports/:id", element: <PlaceholderPage title="Report" /> },
+          // The report editor is the heaviest screen, so it loads on first visit.
+          {
+            path: "/reports/:id",
+            handle: { wide: true },
+            lazy: () => import("@/features/reports/ReportEditorPage").then((m) => ({ Component: m.ReportEditorPage })),
+          },
           { path: "/templates", element: <PlaceholderPage title="Templates" /> },
           { path: "*", element: <NotFoundPage /> },
         ],
