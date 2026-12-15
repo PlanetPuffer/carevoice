@@ -40,6 +40,31 @@ class TranscriptControllerTest extends IntegrationTest {
     }
 
     @Test
+    void swapSpeakers_conflictsOnceAReportOfTheVisitIsSigned() throws Exception {
+        TestDoctor doctor = registerDoctor();
+        long encounter = createEncounter(doctor, createPatient(doctor, "Maria Santos", "HN-1"), "Persistent cough");
+        long transcript = addRecording(doctor, encounter, "respiratory").transcriptId();
+        long soap = builtInTemplateId(doctor, "SOAP");
+        long signed = read(generateReport(doctor, encounter, soap)).get("id").asLong();
+        generateReport(doctor, encounter, builtInTemplateId(doctor, "General note"));
+        var original = transcriptRepository.findById(transcript).orElseThrow().getUtterances();
+
+        mvc.perform(as(doctor, post("/api/reports/" + signed + "/sign"))).andExpect(status().isOk());
+
+        mvc.perform(as(doctor, post("/api/transcripts/" + transcript + "/swap-speakers")))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.detail")
+                        .value("This visit has a signed report; its transcripts can no longer change."));
+        assertThat(transcriptRepository.findById(transcript).orElseThrow().getUtterances()).isEqualTo(original);
+
+        long otherVisit = createEncounter(doctor, createPatient(doctor, "Tom Okafor", "HN-2"), "Headache");
+        long otherTranscript = addRecording(doctor, otherVisit, "general-visit").transcriptId();
+        generateReport(doctor, otherVisit, soap);
+        mvc.perform(as(doctor, post("/api/transcripts/" + otherTranscript + "/swap-speakers")))
+                .andExpect(status().isOk());
+    }
+
+    @Test
     void search_findsCaseInsensitiveAcrossPatientTranscripts_onlyOwn() throws Exception {
         TestDoctor doctor = registerDoctor();
         TestDoctor other = registerDoctor();

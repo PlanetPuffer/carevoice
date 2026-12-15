@@ -28,6 +28,8 @@ public interface ReportRepository extends JpaRepository<Report, Long> {
 
     long countByDoctorIdAndStatus(long doctorId, ReportStatus status);
 
+    boolean existsByEncounterIdAndStatus(long encounterId, ReportStatus status);
+
     long countByDoctorIdAndStatusAndSignedAtAfter(long doctorId, ReportStatus status, Instant after);
 
     @Query(SUMMARY + " where r.doctorId = :doctorId order by r.generatedAt desc, r.id desc")

@@ -1,11 +1,14 @@
 package com.carevoice.transcript;
 
+import com.carevoice.common.ConflictException;
 import com.carevoice.common.NotFoundException;
 import com.carevoice.encounter.EncounterDtos.EncounterSummary;
 import com.carevoice.encounter.EncounterRepository;
 import com.carevoice.encounter.EncounterService;
 import com.carevoice.patient.Patient;
 import com.carevoice.patient.PatientService;
+import com.carevoice.report.ReportRepository;
+import com.carevoice.report.ReportStatus;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -24,13 +27,15 @@ public class TranscriptService {
     private final EncounterRepository encounterRepository;
     private final EncounterService encounters;
     private final PatientService patients;
+    private final ReportRepository reports;
 
     TranscriptService(TranscriptRepository transcripts, EncounterRepository encounterRepository,
-            EncounterService encounters, PatientService patients) {
+            EncounterService encounters, PatientService patients, ReportRepository reports) {
         this.transcripts = transcripts;
         this.encounterRepository = encounterRepository;
         this.encounters = encounters;
         this.patients = patients;
+        this.reports = reports;
     }
 
     /** A transcript is owned through its encounter; missing and foreign ones look the same. */
@@ -47,9 +52,16 @@ public class TranscriptService {
         return TranscriptDto.of(requireOwned(transcriptId));
     }
 
+    /**
+     * Report evidence points at utterances by index, so relabelling speakers would silently change what a signed
+     * report quotes. Once any report of the visit is signed, its transcripts are frozen.
+     */
     @Transactional
     public TranscriptDto swapSpeakers(long transcriptId) {
         Transcript transcript = requireOwned(transcriptId);
+        if (reports.existsByEncounterIdAndStatus(transcript.getEncounterId(), ReportStatus.SIGNED)) {
+            throw new ConflictException("This visit has a signed report; its transcripts can no longer change.");
+        }
         transcript.swapSpeakers();
         return TranscriptDto.of(transcripts.save(transcript));
     }
