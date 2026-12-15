@@ -48,6 +48,9 @@ All notable changes to this project are documented here. The format follows
 - API: the dashboard draft and signed counts, the patient `draftReportCount`, the encounter report counts and the encounter `reports` list now reflect real reports.
 - API: rebuilt from scratch under the `com.carevoice` package with Flyway migrations, replacing the hackathon backend. The DARP, head-to-toe and summary endpoints are removed.
 
+### Fixed
+- Docker Compose: nginx now forwards the original `Host` header including the port, so browser sign-in no longer fails the API's same-origin check when the app is served on a port other than 80.
+
 ### Removed
 - Web: the hackathon JavaScript client (`apps/web/client`), replaced by the new app.
 - Web: the unused Express sandbox server (`apps/web/server-sandbox`).
