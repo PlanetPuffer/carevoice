@@ -2,11 +2,12 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeftRight, Play } from "lucide-react";
 import { useId, useRef, useState, type KeyboardEvent } from "react";
 import { Button } from "@/components/ui/button";
+import { updateEncounter } from "@/features/encounters/useEncounter";
 import { AudioPlayer } from "@/features/recording/AudioPlayer";
 import { useRecordingAudio } from "@/features/recording/useRecordingAudio";
 import { api, ApiError } from "@/lib/api";
 import { clock, speakerLabel } from "@/lib/format";
-import type { EncounterDetail, EvidenceRef, Transcript, Utterance } from "@/lib/types";
+import type { EvidenceRef, Transcript, Utterance } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { Highlight } from "./Highlight";
 import { sameUtterance, utteranceAnchor } from "./utteranceAnchor";
@@ -43,13 +44,11 @@ export function TranscriptView({
   const swap = useMutation({
     mutationFn: () => api<Transcript>(`/transcripts/${transcript.id}/swap-speakers`, { method: "POST" }),
     onSuccess: (updated) => {
-      queryClient.setQueryData<EncounterDetail>(["encounter", updated.encounterId], (encounter) =>
-        encounter && {
-          ...encounter,
-          transcripts: encounter.transcripts.map((t) => (t.id === updated.id ? updated : t)),
-        },
-      );
-      queryClient.setQueryData(["transcript", updated.id], updated);
+      void queryClient.invalidateQueries({ queryKey: ["transcript-search"] });
+      return updateEncounter(queryClient, updated.encounterId, (encounter) => ({
+        ...encounter,
+        transcripts: encounter.transcripts.map((t) => (t.id === updated.id ? updated : t)),
+      }));
     },
   });
 

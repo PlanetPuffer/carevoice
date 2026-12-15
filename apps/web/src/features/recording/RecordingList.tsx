@@ -3,7 +3,8 @@ import { AlertCircle, CheckCircle2, Loader2, RotateCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { api, ApiError } from "@/lib/api";
 import { clock, timeOfDay } from "@/lib/format";
-import type { EncounterDetail, Recording } from "@/lib/types";
+import { updateEncounter } from "@/features/encounters/useEncounter";
+import type { Recording } from "@/lib/types";
 
 export function RecordingList({ encounterId, recordings }: { encounterId: number; recordings: Recording[] }) {
   return (
@@ -19,14 +20,11 @@ function RecordingRow({ encounterId, recording, label }: { encounterId: number; 
   const queryClient = useQueryClient();
   const retry = useMutation({
     mutationFn: () => api<Recording>(`/recordings/${recording.id}/retry`, { method: "POST" }),
-    onSuccess: (updated) => {
-      queryClient.setQueryData<EncounterDetail>(["encounter", encounterId], (encounter) =>
-        encounter && {
-          ...encounter,
-          recordings: encounter.recordings.map((r) => (r.id === updated.id ? updated : r)),
-        },
-      );
-    },
+    onSuccess: (updated) =>
+      updateEncounter(queryClient, encounterId, (encounter) => ({
+        ...encounter,
+        recordings: encounter.recordings.map((r) => (r.id === updated.id ? updated : r)),
+      })),
   });
 
   return (

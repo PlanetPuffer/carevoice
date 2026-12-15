@@ -1,6 +1,6 @@
 import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ENCOUNTER, READY_RECORDING, TEMPLATES } from "@/test/fixtures";
+import { ENCOUNTER, READY_RECORDING, TEMPLATES, TRANSCRIPT } from "@/test/fixtures";
 import { json, mockFetch, problem } from "@/test/http";
 import { renderRoutes, signIn } from "@/test/render";
 import type { EncounterDetail } from "@/lib/types";
@@ -64,15 +64,18 @@ describe("EncounterPage", () => {
   });
 
   it("shows why a transcription failed and retries it", async () => {
-    const failed = {
+    let server: EncounterDetail = {
       ...PROCESSING,
-      recordings: [{ ...PROCESSING.recordings[0], status: "FAILED" as const, error: "Interrupted; retry" }],
+      recordings: [{ ...PROCESSING.recordings[0], status: "FAILED", error: "Interrupted; retry" }],
     };
     const fetch = mockFetch({
       ...signIn(),
-      "GET /api/encounters/8": () => json(failed),
+      "GET /api/encounters/8": () => json(server),
       "GET /api/templates": () => json(TEMPLATES),
-      "POST /api/recordings/21/retry": () => json(PROCESSING.recordings[0], 202),
+      "POST /api/recordings/21/retry": () => {
+        server = PROCESSING;
+        return json(PROCESSING.recordings[0], 202);
+      },
     });
     const { user } = renderRoutes(routes, "/encounters/8");
 
@@ -86,26 +89,32 @@ describe("EncounterPage", () => {
     expect(fetch.mock.calls.some(([url, init]) => String(url).endsWith("/recordings/21/retry") && init?.method === "POST")).toBe(true);
   });
 
-  it("swaps the speaker labels when they are the wrong way round", async () => {
+  it("swaps the speaker labels and refreshes transcript search", async () => {
+    let server = ENCOUNTER;
     mockFetch({
       ...signIn(),
-      "GET /api/encounters/8": () => json(ENCOUNTER),
+      "GET /api/encounters/8": () => json(server),
       "GET /api/templates": () => json(TEMPLATES),
-      "POST /api/transcripts/12/swap-speakers": () =>
-        json({
-          ...ENCOUNTER.transcripts[0],
-          utterances: ENCOUNTER.transcripts[0].utterances.map((u) => ({
+      "POST /api/transcripts/12/swap-speakers": () => {
+        const swapped = {
+          ...TRANSCRIPT,
+          utterances: TRANSCRIPT.utterances.map((u) => ({
             ...u,
-            speaker: u.speaker === "DOCTOR" ? "PATIENT" : "DOCTOR",
+            speaker: u.speaker === "DOCTOR" ? ("PATIENT" as const) : ("DOCTOR" as const),
           })),
-        }),
+        };
+        server = { ...ENCOUNTER, transcripts: [swapped] };
+        return json(swapped);
+      },
     });
-    const { user } = renderRoutes(routes, "/encounters/8");
+    const { user, queryClient } = renderRoutes(routes, "/encounters/8");
+    queryClient.setQueryData(["transcript-search", 3, "cough"], []);
 
     await user.click(await screen.findByRole("button", { name: "Swap speakers" }));
 
     await waitFor(() => expect(document.getElementById("u-12-0")).toHaveTextContent(/^Patient/));
     expect(document.getElementById("u-12-1")).toHaveTextContent(/^Doctor/);
+    expect(queryClient.getQueryState(["transcript-search", 3, "cough"])?.isInvalidated).toBe(true);
   });
 
   it("brings a linked transcript line into focus", async () => {
@@ -128,26 +137,83 @@ describe("EncounterPage", () => {
     expect(screen.getByText("2 of 2")).toBeInTheDocument();
   });
 
-  it("uploads an audio file and adds it to the recordings", async () => {
+  it("uploads an audio file and keeps it even when an older poll answers afterwards", async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     const uploaded = { ...PROCESSING.recordings[0], id: 22 };
+    const withUpload = { ...PROCESSING, recordings: [...PROCESSING.recordings, uploaded] };
+    let releaseStalePoll: () => void = () => {};
+    let gets = 0;
     const fetch = mockFetch({
       ...signIn(),
-      "GET /api/encounters/8": () => json(ENCOUNTER),
+      "GET /api/encounters/8": () => {
+        gets += 1;
+        if (gets === 1) return json(PROCESSING);
+        if (gets === 2) return new Promise<Response>((resolve) => (releaseStalePoll = () => resolve(json(PROCESSING))));
+        return json(withUpload);
+      },
       "GET /api/templates": () => json(TEMPLATES),
       "POST /api/encounters/8/recordings": () => json(uploaded, 202),
     });
     renderRoutes(routes, "/encounters/8");
     await screen.findByRole("list", { name: "Recordings" });
+    await act(() => vi.advanceTimersByTimeAsync(2000));
+    expect(gets).toBe(2);
 
     const file = new File(["RIFF"], "visit.wav", { type: "audio/wav" });
     fireEvent.change(fileInput(), { target: { files: [file] } });
 
     const recordings = screen.getByRole("list", { name: "Recordings" });
     expect(await within(recordings).findByText("Recording 2")).toBeInTheDocument();
-    expect(within(recordings).getByText("Transcribing…")).toBeInTheDocument();
+    await act(async () => {
+      releaseStalePoll();
+      await vi.advanceTimersByTimeAsync(100);
+    });
+    expect(within(recordings).getByText("Recording 2")).toBeInTheDocument();
+    expect(within(recordings).getAllByText("Transcribing…")).toHaveLength(2);
     const body = fetch.mock.calls.find(([, init]) => init?.method === "POST")![1]!.body as FormData;
     expect((body.get("file") as File).name).toBe("visit.wav");
+  });
+
+  it("sends a file with no type as the type its extension implies", async () => {
+    let server = ENCOUNTER;
+    const fetch = mockFetch({
+      ...signIn(),
+      "GET /api/encounters/8": () => json(server),
+      "GET /api/templates": () => json(TEMPLATES),
+      "POST /api/encounters/8/recordings": () => {
+        server = { ...ENCOUNTER, recordings: [...ENCOUNTER.recordings, { ...PROCESSING.recordings[0], id: 22 }] };
+        return json(server.recordings[1], 202);
+      },
+    });
+    renderRoutes(routes, "/encounters/8");
+    await screen.findByRole("list", { name: "Recordings" });
+
+    fireEvent.change(fileInput(), { target: { files: [new File(["ftyp"], "visit.m4a", { type: "" })] } });
+
+    expect(await screen.findByText("Recording 2")).toBeInTheDocument();
+    const body = fetch.mock.calls.find(([, init]) => init?.method === "POST")![1]!.body as FormData;
+    expect((body.get("file") as File).type).toBe("audio/mp4");
+  });
+
+  it("keeps the page and the recorder when a background refresh fails", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    let gets = 0;
+    mockFetch({
+      ...signIn(),
+      "GET /api/encounters/8": () =>
+        ++gets === 1 ? json(PROCESSING) : problem(503, "Service Unavailable", "The server is busy"),
+      "GET /api/templates": () => json(TEMPLATES),
+    });
+    renderRoutes(routes, "/encounters/8");
+    expect(await screen.findByRole("heading", { name: "Cough and wheezing" })).toBeInTheDocument();
+    const startButton = screen.getByRole("button", { name: "Start recording" });
+
+    await act(() => vi.advanceTimersByTimeAsync(2000));
+
+    expect(await screen.findByText(/Couldn't refresh/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Start recording" })).toBe(startButton);
+    expect(screen.getByRole("heading", { name: "Cough and wheezing" })).toBeInTheDocument();
+    expect(screen.queryByText("Could not load this")).not.toBeInTheDocument();
   });
 
   it("rejects an unsupported file before uploading", async () => {

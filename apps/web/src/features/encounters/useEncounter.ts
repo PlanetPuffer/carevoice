@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, type QueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import type { EncounterDetail } from "@/lib/types";
 
@@ -12,4 +12,19 @@ export function useEncounter(id: number) {
     refetchInterval: (query) =>
       query.state.data?.recordings.some((r) => r.status === "PROCESSING") ? POLL_INTERVAL_MS : false,
   });
+}
+
+/**
+ * Applies a server response to the cached visit. A poll already in flight was sent before the change,
+ * so it is cancelled first or its older answer would overwrite this one; a fresh fetch follows.
+ */
+export async function updateEncounter(
+  queryClient: QueryClient,
+  id: number,
+  update: (encounter: EncounterDetail) => EncounterDetail,
+) {
+  const queryKey = ["encounter", id];
+  await queryClient.cancelQueries({ queryKey });
+  queryClient.setQueryData<EncounterDetail>(queryKey, (encounter) => encounter && update(encounter));
+  await queryClient.invalidateQueries({ queryKey });
 }

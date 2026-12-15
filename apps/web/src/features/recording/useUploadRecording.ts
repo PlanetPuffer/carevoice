@@ -1,7 +1,8 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { upload } from "@/lib/api";
-import type { EncounterDetail, Recording } from "@/lib/types";
+import { updateEncounter } from "@/features/encounters/useEncounter";
+import type { Recording } from "@/lib/types";
 
 type UploadInput = { file: Blob; filename: string };
 
@@ -17,13 +18,15 @@ export function useUploadRecording(encounterId: number) {
       return upload<Recording>(`/encounters/${encounterId}/recordings`, form, { onProgress: setProgress });
     },
     onSuccess: (recording) => {
+      void queryClient.invalidateQueries({ queryKey: ["patient"] });
+      void queryClient.invalidateQueries({ queryKey: ["patients"] });
+      void queryClient.invalidateQueries({ queryKey: ["dashboard"] });
       // Adding it to the visit starts the polling that picks up the transcript.
-      queryClient.setQueryData<EncounterDetail>(["encounter", encounterId], (encounter) =>
-        encounter && { ...encounter, recordings: [...encounter.recordings, recording] },
+      return updateEncounter(queryClient, encounterId, (encounter) =>
+        encounter.recordings.some((r) => r.id === recording.id)
+          ? encounter
+          : { ...encounter, recordings: [...encounter.recordings, recording] },
       );
-      queryClient.invalidateQueries({ queryKey: ["patient"] });
-      queryClient.invalidateQueries({ queryKey: ["patients"] });
-      queryClient.invalidateQueries({ queryKey: ["dashboard"] });
     },
   });
 
