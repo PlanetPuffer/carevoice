@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
-import { DR_A, SAMPLE_AUDIO, signIn } from "./support";
+import { DR_A, VISIT_AUDIO, signIn } from "./support";
 
 test("a doctor takes a visit from recording to a signed, exported report", async ({ page }) => {
   const run = Date.now();
@@ -27,7 +27,7 @@ test("a doctor takes a visit from recording to a signed, exported report", async
   await visitDialog.getByRole("button", { name: "Start visit" }).click();
   await expect(page.getByRole("heading", { name: "Routine check-up" })).toBeVisible();
 
-  await page.locator('input[type="file"]').setInputFiles(SAMPLE_AUDIO);
+  await page.locator('input[type="file"]').setInputFiles(VISIT_AUDIO);
   await expect(page.getByText("Transcribed")).toBeVisible({ timeout: 60_000 });
   await expect(page.getByRole("button", { name: "Swap speakers" })).toBeVisible();
 

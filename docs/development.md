@@ -38,9 +38,10 @@ pip install -r scripts/demo-audio/requirements.txt
 python scripts/demo-audio/generate.py --voices /path/to/voices
 ```
 
-`--voices` is a folder holding the `en_US-joe-medium` and `en_US-kristin-medium`
-`.onnx` and `.onnx.json` files from `rhasspy/piper-voices` (both permit
-redistribution; see the README). The script prints a table of the segment times.
+This needs Python 3.12. `--voices` is a folder holding the `.onnx` and `.onnx.json`
+files of `en_US-joe-medium` and `en_US-kristin-medium`, downloaded from
+[rhasspy/piper-voices](https://huggingface.co/rhasspy/piper-voices/tree/main/en/en_US)
+under `joe/medium/` and `kristin/medium/` (both permit redistribution; see the README). The script prints a table of the segment times.
 Only `start` and `end` change in the scenario files; the notes cite lines by index.
 
 ## Web

@@ -5,7 +5,7 @@ export const PASSWORD = "carevoice-demo";
 export const DR_A = "dr.a@carevoice.dev";
 export const DR_B = "dr.b@carevoice.dev";
 
-export const SAMPLE_AUDIO = fileURLToPath(
+export const VISIT_AUDIO = fileURLToPath(
   new URL("../../apps/api/src/main/resources/demo/audio/respiratory.mp3", import.meta.url),
 );
 
