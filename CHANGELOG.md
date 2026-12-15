@@ -19,6 +19,10 @@ All notable changes to this project are documented here. The format follows
 - API: demo seed adds one signed and one or two draft reports per demo doctor, each with a recording and transcript (the audio is a short sample clip).
 - API: audio recordings. `POST /api/encounters/{id}/recordings` stores an upload and transcribes it in the background; `GET /api/recordings/{id}`, `/audio` and `POST /api/recordings/{id}/retry` follow it up. Recordings left processing by a restart are marked failed so they can be retried.
 - API: transcripts with speaker labels. Deepgram transcribes when `DEEPGRAM_API_KEY` is set, and a scripted demo transcript is used when it is not. `GET /api/transcripts/{id}`, `POST /api/transcripts/{id}/swap-speakers` and `GET /api/patients/{id}/transcripts/search?q=` read and correct them.
+- API: import a template from a document. `POST /api/templates/extract` reads a `.docx`, `.pdf` or `.txt` file and proposes a template (OpenAI when a key is set, a heading heuristic otherwise) without saving it. Scanned PDFs, empty files and unsupported types return 422 or 415.
+- API: edit a report field (`PATCH /api/reports/{id}/fields/{key}`), regenerate one field or the whole report, and sign it (`POST /api/reports/{id}/sign`). A signed report is locked: further changes return 409.
+- API: audit trail. Creating, editing, regenerating, signing and exporting a report are recorded and listed at `GET /api/reports/{id}/audit`; the demo seed records them too.
+- API: export a report as PDF or DOCX (`GET /api/reports/{id}/export?format=pdf|docx`) with the patient block, a DRAFT mark on unsigned reports and a signature block on signed ones.
 - Docker Compose: `audio-data` volume mounted at `/data/audio`; `AUDIO_DIR` and `DEEPGRAM_API_KEY` settings.
 
 ### Changed
