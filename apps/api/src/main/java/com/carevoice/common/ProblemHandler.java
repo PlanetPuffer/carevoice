@@ -32,6 +32,17 @@ public class ProblemHandler extends ResponseEntityExceptionHandler {
         return problem(HttpStatus.CONFLICT, e.getMessage());
     }
 
+    @ExceptionHandler(UnprocessableException.class)
+    ProblemDetail unprocessable(UnprocessableException e) {
+        return problem(HttpStatus.UNPROCESSABLE_ENTITY, e.getMessage());
+    }
+
+    @ExceptionHandler(UpstreamException.class)
+    ProblemDetail upstream(UpstreamException e) {
+        log.warn("Upstream failure", e);
+        return problem(HttpStatus.BAD_GATEWAY, e.getMessage());
+    }
+
     @ExceptionHandler(UnauthorizedException.class)
     ProblemDetail unauthorized(UnauthorizedException e) {
         return problem(HttpStatus.UNAUTHORIZED, e.getMessage());

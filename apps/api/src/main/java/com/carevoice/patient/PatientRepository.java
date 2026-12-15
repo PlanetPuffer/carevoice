@@ -19,7 +19,9 @@ public interface PatientRepository extends JpaRepository<Patient, Long> {
 
     @Query("""
             select new com.carevoice.patient.PatientDtos$PatientSummary(
-                p.id, p.name, p.dateOfBirth, p.sex, p.healthNumber, max(e.startedAt), count(e.id), 0L)
+                p.id, p.name, p.dateOfBirth, p.sex, p.healthNumber, max(e.startedAt), count(e.id),
+                (select count(r) from Report r
+                    where r.patientId = p.id and r.status = com.carevoice.report.ReportStatus.DRAFT))
             from Patient p
             left join Encounter e on e.patientId = p.id and e.doctorId = p.doctorId
             where p.doctorId = :doctorId

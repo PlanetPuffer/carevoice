@@ -41,19 +41,23 @@ Tokens are HS256 JWTs that expire after `JWT_TTL_HOURS` (default 12).
 ```json
 {
   "patientCount": 4,
-  "draftCount": 0,
-  "signedThisWeek": 0,
+  "draftCount": 2,
+  "signedThisWeek": 1,
   "recentEncounters": [
     { "id": 7, "reason": "Cough and wheezing", "startedAt": "2026-03-02T15:30:00Z",
-      "recordingCount": 0, "reportCount": 0, "signedReportCount": 0,
+      "recordingCount": 0, "reportCount": 1, "signedReportCount": 0,
       "patientId": 3, "patientName": "Maria Santos" }
   ],
-  "drafts": []
+  "drafts": [
+    { "id": 12, "encounterId": 7, "patientId": 3, "patientName": "Maria Santos",
+      "templateName": "SOAP", "status": "DRAFT", "generatedAt": "2026-03-02T16:00:00Z", "signedAt": null }
+  ]
 }
 ```
 
-`recentEncounters` holds the five latest. The draft and signed figures stay at
-zero until reports exist.
+`recentEncounters` holds the five latest. `draftCount` is every draft report;
+`drafts` lists the five most recent. `signedThisWeek` counts reports signed in
+the last seven days.
 
 ## Patients
 
@@ -63,7 +67,7 @@ doctor.
 
 | Method | Path | Notes |
 |---|---|---|
-| `GET` | `/api/patients?query=` | Summaries sorted by name. `query` matches name or health number, case-insensitive. Each item adds `lastEncounterAt`, `encounterCount` and `draftReportCount`. |
+| `GET` | `/api/patients?query=` | Summaries sorted by name. `query` matches name or health number, case-insensitive. Each item adds `lastEncounterAt`, `encounterCount` and `draftReportCount` (draft reports across the patient's encounters). |
 | `POST` | `/api/patients` | `name`, `dateOfBirth` (in the past), `sex` and `healthNumber` are required; `allergies` and `notes` are optional. `201` with the patient. `409` on a duplicate health number. |
 | `GET` | `/api/patients/{id}` | The patient plus `encounters`, newest first. |
 | `PATCH` | `/api/patients/{id}` | Any subset of the create fields. Returns the patient. `409` if the new health number is taken. |
@@ -72,8 +76,69 @@ doctor.
 
 | Method | Path | Notes |
 |---|---|---|
-| `POST` | `/api/patients/{id}/encounters` | `{ "reason", "startedAt"? }`; `startedAt` defaults to now. `201` with `{ id, reason, startedAt, recordingCount, reportCount, signedReportCount }`. |
-| `GET` | `/api/encounters/{id}` | `{ id, patientId, patientName, reason, startedAt, recordings, transcripts, reports }`. The three lists are empty until those features land. |
+| `POST` | `/api/patients/{id}/encounters` | `{ "reason", "startedAt"? }`; `startedAt` defaults to now. `201` with `{ id, reason, startedAt, recordingCount, reportCount, signedReportCount }`. `reportCount` and `signedReportCount` count the encounter's reports. |
+| `GET` | `/api/encounters/{id}` | `{ id, patientId, patientName, reason, startedAt, recordings, transcripts, reports }`. `reports` are report summaries, newest first. `recordings` stays empty until recordings are supported. |
+
+## Templates
+
+A template describes the fields a report fills in:
+
+```json
+{ "id": 2, "name": "SOAP", "description": "Subjective, Objective, Assessment, Plan.", "builtIn": true,
+  "sourceFilename": null,
+  "fields": [ { "key": "subjective", "label": "Subjective", "instructions": "What the patient reported...", "kind": "TEXT" } ] }
+```
+
+`kind` is `TEXT` or `LIST` (a list is stored as one `- item` per line). Every
+doctor sees five built-in templates (General note, SOAP, DARP, Head-to-Toe
+assessment, Patient after-visit summary) plus their own.
+
+| Method | Path | Notes |
+|---|---|---|
+| `GET` | `/api/templates` | Built-ins first, then the doctor's own. |
+| `POST` | `/api/templates` | `{ name, description?, fields, sourceFilename? }`. Field keys are lower snake_case, unique within the template, and there are 1 to 40 fields. `201` with the template. `422` on duplicate keys, `400` on other invalid input. |
+| `PUT` | `/api/templates/{id}` | Same body as create; replaces the template. Reports already generated are unaffected. |
+| `DELETE` | `/api/templates/{id}` | `204`. Reports keep their own copy of the fields, so they stay intact. |
+
+`PUT` and `DELETE` on a built-in template return `409`; on another doctor's
+template, `404`.
+
+## Reports
+
+A report is generated from an encounter's transcripts and a template. It keeps a
+snapshot of the template's fields and one value per field:
+
+```json
+{
+  "id": 12, "encounterId": 7, "patientId": 3, "patientName": "Maria Santos", "templateName": "SOAP",
+  "fields": [ { "key": "subjective", "label": "Subjective", "instructions": "...", "kind": "TEXT" } ],
+  "values": {
+    "subjective": { "text": "Two weeks of cough, worse at night.",
+                    "evidence": [ { "transcriptId": 4, "utteranceIndex": 1 } ],
+                    "notMentioned": false, "edited": false }
+  },
+  "status": "DRAFT", "generatedAt": "2026-03-02T16:00:00Z", "signedAt": null, "signedBy": null,
+  "hasNewerRecordings": false
+}
+```
+
+A field that was not discussed has `notMentioned: true`, empty `text` and empty
+`evidence`. `evidence` points at transcript utterances. `hasNewerRecordings` is
+true when a transcript was added to the encounter after the report was generated.
+
+| Method | Path | Notes |
+|---|---|---|
+| `POST` | `/api/encounters/{id}/reports` | `{ "templateId" }` (built-in or own). `201` with the report. `422` ("Record or upload audio first") when the encounter has no transcript. `502` if the AI provider fails. |
+| `GET` | `/api/reports?status=` | Report summaries (`id, encounterId, patientId, patientName, templateName, status, generatedAt, signedAt`), newest first. `status` is `DRAFT` or `SIGNED`. |
+| `GET` | `/api/reports/{id}` | The full report. |
+
+Without `OPENAI_API_KEY` the API runs in demo mode: reports are filled by
+matching keywords in the transcript, deterministically and offline. With a key,
+the transcript goes to the OpenAI chat completions API (`OPENAI_MODEL`, default
+`gpt-4o-mini`) with a strict JSON schema. A response that is not valid JSON, or
+that omits a field, leaves the affected fields as not mentioned rather than
+failing; evidence that does not match a transcript line is dropped. The
+endpoint can be changed with the `carevoice.openai.base-url` property.
 
 ## Health
 

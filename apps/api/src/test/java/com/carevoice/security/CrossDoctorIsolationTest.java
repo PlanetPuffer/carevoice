@@ -5,6 +5,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.carevoice.support.IntegrationTest;
+import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeEach;
@@ -22,6 +23,9 @@ class CrossDoctorIsolationTest extends IntegrationTest {
 
     private long patientId;
     private long encounterId;
+    private long templateId;
+    private long builtInTemplateId;
+    private long reportId;
     private TestDoctor doctorB;
 
     @BeforeEach
@@ -30,6 +34,10 @@ class CrossDoctorIsolationTest extends IntegrationTest {
         doctorB = registerDoctor();
         patientId = createPatient(doctorA, "Maria Santos", "HN-1001");
         encounterId = createEncounter(doctorA, patientId, "Persistent cough");
+        addTranscript(encounterId, "respiratory");
+        templateId = createTemplate(doctorA, "Private template", "notes");
+        builtInTemplateId = builtInTemplateId(doctorB, "SOAP");
+        reportId = read(generateReport(doctorA, encounterId, builtInTemplateId)).get("id").asLong();
     }
 
     static Stream<Arguments> endpoints() {
@@ -37,18 +45,24 @@ class CrossDoctorIsolationTest extends IntegrationTest {
                 Arguments.of(HttpMethod.GET, "/api/patients/{patientId}", null),
                 Arguments.of(HttpMethod.PATCH, "/api/patients/{patientId}", Map.of("notes", "overwritten")),
                 Arguments.of(HttpMethod.POST, "/api/patients/{patientId}/encounters", Map.of("reason", "Sneaky visit")),
-                Arguments.of(HttpMethod.GET, "/api/encounters/{encounterId}", null));
+                Arguments.of(HttpMethod.GET, "/api/encounters/{encounterId}", null),
+                Arguments.of(HttpMethod.POST, "/api/encounters/{encounterId}/reports",
+                        "{\"templateId\": {builtInTemplateId}}"),
+                Arguments.of(HttpMethod.GET, "/api/reports/{reportId}", null),
+                Arguments.of(HttpMethod.PUT, "/api/templates/{templateId}",
+                        Map.of("name", "Stolen", "fields",
+                                List.of(Map.of("key", "notes", "label", "Notes", "kind", "TEXT")))),
+                Arguments.of(HttpMethod.DELETE, "/api/templates/{templateId}", null));
     }
 
     @ParameterizedTest(name = "{0} {1}")
     @MethodSource("endpoints")
     void otherDoctorGets404(HttpMethod method, String template, Object requestBody) throws Exception {
-        String path = template
-                .replace("{patientId}", String.valueOf(patientId))
-                .replace("{encounterId}", String.valueOf(encounterId));
+        String path = fill(template, String.valueOf(patientId), String.valueOf(encounterId),
+                String.valueOf(templateId), String.valueOf(reportId));
         var req = request(method, path);
         if (requestBody != null) {
-            req.contentType(MediaType.APPLICATION_JSON).content(body(requestBody));
+            req.contentType(MediaType.APPLICATION_JSON).content(payload(requestBody));
         }
 
         mvc.perform(as(doctorB, req))
@@ -60,12 +74,26 @@ class CrossDoctorIsolationTest extends IntegrationTest {
     @MethodSource("endpoints")
     void missingIdLooksIdenticalToAnotherDoctorsId(HttpMethod method, String template, Object requestBody)
             throws Exception {
-        String path = template.replace("{patientId}", "999999").replace("{encounterId}", "999999");
+        String path = fill(template, "999999", "999999", "999999", "999999");
         var req = request(method, path);
         if (requestBody != null) {
-            req.contentType(MediaType.APPLICATION_JSON).content(body(requestBody));
+            req.contentType(MediaType.APPLICATION_JSON).content(payload(requestBody));
         }
 
         mvc.perform(as(doctorB, req)).andExpect(status().isNotFound());
+    }
+
+    private String fill(String template, String patient, String encounter, String templateId, String report) {
+        return template
+                .replace("{patientId}", patient)
+                .replace("{encounterId}", encounter)
+                .replace("{templateId}", templateId)
+                .replace("{reportId}", report);
+    }
+
+    // Row bodies may be a map or a JSON string that refers to ids created in setUp.
+    private String payload(Object requestBody) throws Exception {
+        String text = requestBody instanceof String s ? s : body(requestBody);
+        return text.replace("{builtInTemplateId}", String.valueOf(builtInTemplateId));
     }
 }

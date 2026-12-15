@@ -43,5 +43,9 @@ carevoice:
     secret: ${JWT_SECRET}
     ttl-hours: ${JWT_TTL_HOURS:12}
   seed-demo: ${CAREVOICE_SEED_DEMO:false}
+  openai:
+    api-key: ${OPENAI_API_KEY:}
+    model: ${OPENAI_MODEL:gpt-4o-mini}
+    base-url: https://api.openai.com
   cors:
     allowed-origins: http://localhost:5173
