@@ -7,6 +7,7 @@ import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Locale;
+import java.util.regex.Pattern;
 
 /** Everything an exporter prints, already resolved so exporters never touch the database. */
 public record ExportDocument(String patientName, LocalDate dateOfBirth, String healthNumber, Instant encounterAt,
@@ -31,6 +32,13 @@ public record ExportDocument(String patientName, LocalDate dateOfBirth, String h
         public boolean empty() {
             return notMentioned || text.isBlank();
         }
+    }
+
+    private static final Pattern XML_ILLEGAL = Pattern.compile("[^\\t\\n\\r\\u0020-\\uD7FF\\uE000-\\uFFFD\\x{10000}-\\x{10FFFF}]");
+
+    /** Drops characters XML cannot carry (pasted Word text brings vertical tabs and the like). */
+    public static String clean(String value) {
+        return value == null ? null : XML_ILLEGAL.matcher(value).replaceAll("");
     }
 
     public String dateOfBirthText() {

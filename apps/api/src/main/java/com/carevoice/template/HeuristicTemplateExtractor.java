@@ -28,7 +28,7 @@ public class HeuristicTemplateExtractor implements TemplateExtractor {
                     "What was said about " + label.toLowerCase(Locale.ROOT) + ".",
                     LIST_LABEL.matcher(label).find() ? Kind.LIST : Kind.TEXT));
         }
-        return new ExtractedTemplate(nameFrom(filename), "Imported from " + filename, fields);
+        return new ExtractedTemplate(nameFrom(filename), clip("Imported from " + filename, 500), fields);
     }
 
     private static List<String> labels(String text) {
@@ -69,6 +69,10 @@ public class HeuristicTemplateExtractor implements TemplateExtractor {
             out.append(' ');
         }
         return out.toString().strip();
+    }
+
+    private static String clip(String value, int max) {
+        return value.length() > max ? value.substring(0, max) : value;
     }
 
     private static String nameFrom(String filename) {

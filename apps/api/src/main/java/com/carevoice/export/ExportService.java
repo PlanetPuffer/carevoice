@@ -1,5 +1,7 @@
 package com.carevoice.export;
 
+import static com.carevoice.export.ExportDocument.clean;
+
 import com.carevoice.audit.AuditAction;
 import com.carevoice.audit.AuditService;
 import com.carevoice.doctor.DoctorRepository;
@@ -45,9 +47,10 @@ public class ExportService {
         Encounter encounter = encounters.requireOwned(report.getEncounterId());
         String signedBy = report.getSignedBy() == null ? null
                 : doctors.findById(report.getSignedBy()).map(d -> d.getName()).orElse("Unknown");
-        ExportDocument document = new ExportDocument(patient.getName(), patient.getDateOfBirth(),
-                patient.getHealthNumber(), encounter.getStartedAt(), encounter.getReason(), report.getTemplateName(),
-                sections(report), report.isSigned(), signedBy, report.getSignedAt());
+        ExportDocument document = new ExportDocument(clean(patient.getName()), patient.getDateOfBirth(),
+                clean(patient.getHealthNumber()), encounter.getStartedAt(), clean(encounter.getReason()),
+                clean(report.getTemplateName()), sections(report), report.isSigned(), clean(signedBy),
+                report.getSignedAt());
         byte[] bytes = exporters.get(format).render(document);
         audit.record(report, AuditAction.EXPORTED, null, format.extension());
         return new ExportedFile(
@@ -62,7 +65,8 @@ public class ExportService {
     private static ExportDocument.Section section(Report report, TemplateField field) {
         var value = report.getValues().get(field.key());
         return value == null
-                ? new ExportDocument.Section(field.label(), field.kind(), "", true)
-                : new ExportDocument.Section(field.label(), field.kind(), value.text(), value.notMentioned());
+                ? new ExportDocument.Section(clean(field.label()), field.kind(), "", true)
+                : new ExportDocument.Section(clean(field.label()), field.kind(), clean(value.text()),
+                        value.notMentioned());
     }
 }

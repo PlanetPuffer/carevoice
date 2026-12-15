@@ -202,7 +202,7 @@ still work.
 The PDF and DOCX hold a header, the patient block (name, date of birth, health
 number, encounter date and reason), one section per template field and a footer
 with the page number. Fields that were not mentioned show "Not mentioned". A
-draft is marked DRAFT (a watermark in the PDF, a line at the top of the DOCX); a
+draft is marked DRAFT (a watermark in the PDF, a page header repeated on every page of the DOCX); a
 signed report ends with the signer and time. The file is named
 `carevoice-<patient>-<template>-<yyyy-mm-dd>.<ext>`, using the report's
 generation date, with the names reduced to lowercase ASCII and hyphens.

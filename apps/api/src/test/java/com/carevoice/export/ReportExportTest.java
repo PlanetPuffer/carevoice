@@ -156,4 +156,15 @@ class ReportExportTest extends IntegrationTest {
                 .andExpect(status().isBadRequest());
         mvc.perform(as(d.doctor(), get("/api/reports/" + d.id() + "/export"))).andExpect(status().isBadRequest());
     }
+
+    @Test
+    void export_controlCharactersInTextAreDropped() throws Exception {
+        Draft d = draft("Maria Santos");
+        mvc.perform(as(d.doctor(), patch("/api/reports/" + d.id() + "/fields/plan")
+                .contentType(MediaType.APPLICATION_JSON).content(body(Map.of("text", "a\u000bb\u0001c")))))
+                .andExpect(status().isOk());
+
+        assertThat(pdfText(export(d, "pdf").getContentAsByteArray())).contains("abc");
+        assertThat(docxText(export(d, "docx").getContentAsByteArray())).contains("abc");
+    }
 }

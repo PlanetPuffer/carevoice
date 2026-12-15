@@ -35,9 +35,7 @@ class DocxReportExporter implements ReportExporter {
         try (XWPFDocument word = new XWPFDocument(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
             header(word);
             if (!doc.signed()) {
-                XWPFParagraph draft = word.createParagraph();
-                draft.setAlignment(ParagraphAlignment.CENTER);
-                run(draft, "DRAFT - not signed", 20, true, false, "9CA3AF");
+                draftHeader(word);
             }
             XWPFParagraph title = word.createParagraph();
             title.setSpacingBefore(240);
@@ -79,6 +77,13 @@ class DocxReportExporter implements ReportExporter {
         brand.getCTP().getPPr().getPBdr().getBottom().setColor(TEAL);
         brand.getCTP().getPPr().getPBdr().getBottom().setSz(BigInteger.valueOf(12));
         brand.getCTP().getPPr().getPBdr().getBottom().setVal(STBorder.SINGLE);
+    }
+
+    // A page header repeats on every page, which is the closest DOCX gets to the PDF watermark.
+    private static void draftHeader(XWPFDocument word) {
+        XWPFParagraph p = word.createHeader(HeaderFooterType.DEFAULT).createParagraph();
+        p.setAlignment(ParagraphAlignment.CENTER);
+        run(p, "DRAFT - not signed", 14, true, false, "9CA3AF");
     }
 
     private static void patientTable(XWPFDocument word, ExportDocument doc) {

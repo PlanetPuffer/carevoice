@@ -1,9 +1,9 @@
 package com.carevoice.report;
 
 import com.carevoice.ai.ReportFiller;
+import com.carevoice.ai.TranscriptInput;
 import com.carevoice.audit.AuditAction;
 import com.carevoice.audit.AuditService;
-import com.carevoice.ai.TranscriptInput;
 import com.carevoice.auth.CurrentDoctor;
 import com.carevoice.common.ConflictException;
 import com.carevoice.common.NotFoundException;
@@ -27,8 +27,8 @@ import java.util.List;
 import java.util.Map;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 @Service
 public class ReportService {
