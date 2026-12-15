@@ -26,7 +26,7 @@ All notable changes to this project are documented here. The format follows
 - Docker Compose: `audio-data` volume mounted at `/data/audio`; `AUDIO_DIR` and `DEEPGRAM_API_KEY` settings.
 - Web: new TypeScript app (React, Vite, Tailwind) with the CareVoice brand, sign-in and registration, three demo doctor shortcuts, and a sidebar app shell.
 - Web: dashboard with patient, draft and signed-this-week counts, the drafts awaiting sign-off and recent visits; a searchable patient list with an add-patient form; and a new visit flow that picks or creates a patient.
-- Docker Compose: `web` service (nginx) that serves the app on `APP_PORT` and proxies `/api` to the API, with uploads up to 100 MB.
+- Docker Compose: `web` service (nginx) that serves the app on `APP_PORT` and proxies `/api` to the API, with uploads up to 100 MB and nosniff and anti-framing headers.
 - GitHub Actions: `web` job that lints, type-checks, tests and builds the web app.
 - `docs/development.md` with local setup for the stack, the API and the web app.
 
