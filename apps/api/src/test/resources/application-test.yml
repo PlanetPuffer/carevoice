@@ -13,3 +13,5 @@ carevoice:
     secret: test-secret-that-is-at-least-thirty-two-chars
     ttl-hours: 1
   seed-demo: false
+  openai:
+    api-key: ""
