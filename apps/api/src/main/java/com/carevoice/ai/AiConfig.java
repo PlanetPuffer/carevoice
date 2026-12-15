@@ -1,5 +1,7 @@
 package com.carevoice.ai;
 
+import com.carevoice.template.HeuristicTemplateExtractor;
+import com.carevoice.template.TemplateExtractor;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -18,9 +20,20 @@ public class AiConfig {
     ReportFiller reportFiller(OpenAiProperties openai, ObjectMapper mapper) {
         if (StringUtils.hasText(openai.apiKey())) {
             log.info("Report filling: OpenAI ({})", openai.model());
-            return new OpenAiReportFiller(new OpenAiClient(openai.baseUrl(), openai.apiKey(), openai.model()), mapper);
+            return new OpenAiReportFiller(client(openai), mapper);
         }
         log.info("Report filling: demo mode (no OPENAI_API_KEY)");
         return new DemoReportFiller();
+    }
+
+    @Bean
+    TemplateExtractor templateExtractor(OpenAiProperties openai, ObjectMapper mapper) {
+        return StringUtils.hasText(openai.apiKey())
+                ? new OpenAiTemplateExtractor(client(openai), mapper)
+                : new HeuristicTemplateExtractor();
+    }
+
+    private static OpenAiClient client(OpenAiProperties openai) {
+        return new OpenAiClient(openai.baseUrl(), openai.apiKey(), openai.model());
     }
 }

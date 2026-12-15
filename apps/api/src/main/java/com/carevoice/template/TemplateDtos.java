@@ -31,6 +31,8 @@ public final class TemplateDtos {
             @NotEmpty @Size(max = MAX_FIELDS) List<@Valid @NotNull FieldRequest> fields,
             @Size(max = 255) String sourceFilename) {}
 
+    public record ExtractedTemplate(String name, String description, List<TemplateField> fields) {}
+
     public record TemplateResponse(long id, String name, String description, boolean builtIn,
             List<TemplateField> fields, String sourceFilename) {
 
