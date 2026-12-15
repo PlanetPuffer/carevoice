@@ -10,6 +10,9 @@ import com.carevoice.doctor.Doctor;
 import com.carevoice.doctor.DoctorRepository;
 import com.carevoice.encounter.EncounterRepository;
 import com.carevoice.patient.PatientRepository;
+import com.carevoice.report.ReportRepository;
+import com.carevoice.report.ReportStatus;
+import com.carevoice.template.TemplateField;
 import com.carevoice.support.IntegrationTest;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
@@ -24,6 +27,7 @@ class DemoSeederTest extends IntegrationTest {
     @Autowired DoctorRepository doctors;
     @Autowired PatientRepository patients;
     @Autowired EncounterRepository encounters;
+    @Autowired ReportRepository reports;
 
     @Test
     void seed_createsThreeDoctorsOnce() throws Exception {
@@ -42,6 +46,32 @@ class DemoSeederTest extends IntegrationTest {
             assertThat(encounters.findAll().stream().filter(e -> e.getDoctorId() == d.getId()).count())
                     .isBetween(count, count * 3);
         }
+    }
+
+    @Test
+    void seed_givesEachDoctorOneSignedAndOneOrTwoDraftReports() {
+        for (Doctor d : doctors.findAll()) {
+            var mine = reports.findAll().stream().filter(r -> r.getDoctorId() == d.getId()).toList();
+            assertThat(mine.stream().filter(r -> r.getStatus() == ReportStatus.SIGNED)).hasSize(1);
+            assertThat(mine.stream().filter(r -> r.getStatus() == ReportStatus.DRAFT)).hasSizeBetween(1, 2);
+            assertThat(mine).allSatisfy(r -> {
+                assertThat(r.getValues().keySet())
+                        .containsExactlyInAnyOrderElementsOf(r.getFields().stream().map(TemplateField::key).toList());
+                assertThat(r.getValues().values()).anyMatch(v -> !v.notMentioned() && !v.evidence().isEmpty());
+            });
+        }
+    }
+
+    @Test
+    void seededDoctorSeesTheirReportsOnTheDashboard() throws Exception {
+        String token = read(mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
+                        .content(body(Map.of("email", "dr.a@carevoice.dev", "password", "carevoice-demo"))))
+                .andReturn()).get("token").asText();
+
+        mvc.perform(get("/api/dashboard").header("Authorization", "Bearer " + token))
+                .andExpect(jsonPath("$.draftCount").value(2))
+                .andExpect(jsonPath("$.signedThisWeek").value(1))
+                .andExpect(jsonPath("$.drafts.length()").value(2));
     }
 
     @Test
