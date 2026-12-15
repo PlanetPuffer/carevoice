@@ -218,8 +218,11 @@ example Chinese names) appear as `#` in the PDF; the DOCX keeps them.
 `fieldKey` is set for the two field actions, and `detail` holds the export format
 for `EXPORTED`.
 
-Without `OPENAI_API_KEY` the API runs in demo mode: reports are filled by
-matching keywords in the transcript, deterministically and offline. With a key,
+Without `OPENAI_API_KEY` the API runs in demo mode: reports are filled
+deterministically and offline. The sample visits (transcripts copied from a demo
+scenario) get that scenario's curated clinical notes for every built-in field, with
+evidence pointing at the supporting lines; other transcripts, and custom template
+fields, are filled by matching keywords in the transcript. With a key,
 the transcript goes to the OpenAI chat completions API (`OPENAI_MODEL`, default
 `gpt-4o-mini`) with a strict JSON schema. A response that is not valid JSON, or
 that omits a field, leaves the affected fields as not mentioned rather than
