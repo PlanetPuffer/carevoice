@@ -77,7 +77,37 @@ doctor.
 | Method | Path | Notes |
 |---|---|---|
 | `POST` | `/api/patients/{id}/encounters` | `{ "reason", "startedAt"? }`; `startedAt` defaults to now. `201` with `{ id, reason, startedAt, recordingCount, reportCount, signedReportCount }`. `reportCount` and `signedReportCount` count the encounter's reports. |
-| `GET` | `/api/encounters/{id}` | `{ id, patientId, patientName, reason, startedAt, recordings, transcripts, reports }`. `reports` are report summaries, newest first. `recordings` stays empty until recordings are supported. |
+| `GET` | `/api/encounters/{id}` | `{ id, patientId, patientName, reason, startedAt, recordings, transcripts, reports }`. `reports` are report summaries, newest first. `recordings` are oldest first and `transcripts` hold the finished transcripts. `recordingCount` counts every recording of the encounter, whatever its status. |
+
+## Recordings and transcripts
+
+Audio is uploaded against an encounter and transcribed in the background. A
+recording is `{ id, encounterId, status, error, durationSec, mimeType, createdAt, transcriptId }`
+with `status` `PROCESSING`, `READY` or `FAILED`. Poll `GET /api/recordings/{id}`
+until it leaves `PROCESSING`. A failed recording carries a readable `error`; a
+restart of the API also fails anything still processing ("Interrupted; retry").
+
+A transcript is `{ id, recordingId, encounterId, utterances, createdAt }`, where an
+utterance is `{ index, speaker, start, end, text }`, `speaker` is `DOCTOR` or
+`PATIENT` and times are seconds.
+
+| Method | Path | Notes |
+|---|---|---|
+| `POST` | `/api/encounters/{id}/recordings` | Multipart with a `file` part: `audio/webm`, `ogg`, `mpeg`, `wav`, `x-wav`, `mp4` or `x-m4a`, up to 100 MB. `202` with the recording in `PROCESSING`. `415` for another type or extension, `422` for an empty file, `413` when too large. |
+| `GET` | `/api/recordings/{id}` | The recording; `transcriptId` is set once it is `READY`. |
+| `GET` | `/api/recordings/{id}/audio` | The stored audio with its original content type. Range requests are supported. |
+| `POST` | `/api/recordings/{id}/retry` | Re-runs transcription of a `FAILED` recording. `202`; `409` for any other status. |
+| `GET` | `/api/transcripts/{id}` | The transcript. |
+| `POST` | `/api/transcripts/{id}/swap-speakers` | Flips `DOCTOR` and `PATIENT` on every utterance. Returns the transcript. |
+| `GET` | `/api/patients/{id}/transcripts/search?q=` | Case-insensitive text search over the patient's transcripts. Hits are `{ transcriptId, encounterId, encounterStartedAt, utteranceIndex, speaker, snippet }`, newest encounter first; `snippet` is the matching utterance trimmed to 60 characters either side of the match. A blank `q` returns `[]`. |
+
+Without `DEEPGRAM_API_KEY` the API runs in demo mode: the audio is ignored and
+the transcript is the scripted conversation that best fits the encounter
+reason. With a key, the audio goes to Deepgram (`nova-3`, with diarization) and
+the first speaker is taken to be the doctor; use `swap-speakers` when that is
+wrong. The endpoint can be changed with `carevoice.deepgram.base-url`. Audio is
+stored under `AUDIO_DIR` (`/data/audio` in Docker, `./data/audio` for local
+runs), in a folder per doctor.
 
 ## Templates
 

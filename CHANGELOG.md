@@ -16,9 +16,13 @@ All notable changes to this project are documented here. The format follows
 - API: templates (`/api/templates`) with five built-in templates (General note, SOAP, DARP, Head-to-Toe assessment, Patient after-visit summary) and doctor-owned custom templates.
 - API: AI-filled reports (`POST /api/encounters/{id}/reports`, `GET /api/reports`) that keep a snapshot of their template and cite the transcript lines each field came from. Fields that were not discussed are marked as not mentioned.
 - API: OpenAI report filling when `OPENAI_API_KEY` is set, and an offline keyword-based demo filler when it is not. The endpoint is configurable with `carevoice.openai.base-url`.
-- API: demo seed adds one signed and one or two draft reports per demo doctor.
+- API: demo seed adds one signed and one or two draft reports per demo doctor, each with a recording and transcript (the audio is a short sample clip).
+- API: audio recordings. `POST /api/encounters/{id}/recordings` stores an upload and transcribes it in the background; `GET /api/recordings/{id}`, `/audio` and `POST /api/recordings/{id}/retry` follow it up. Recordings left processing by a restart are marked failed so they can be retried.
+- API: transcripts with speaker labels. Deepgram transcribes when `DEEPGRAM_API_KEY` is set, and a scripted demo transcript is used when it is not. `GET /api/transcripts/{id}`, `POST /api/transcripts/{id}/swap-speakers` and `GET /api/patients/{id}/transcripts/search?q=` read and correct them.
+- Docker Compose: `audio-data` volume mounted at `/data/audio`; `AUDIO_DIR` and `DEEPGRAM_API_KEY` settings.
 
 ### Changed
+- API: `recordingCount` on encounters and the dashboard is now real, and the encounter `recordings` and `transcripts` lists are filled.
 - API: the dashboard draft and signed counts, the patient `draftReportCount`, the encounter report counts and the encounter `reports` list now reflect real reports.
 - API: rebuilt from scratch under the `com.carevoice` package with Flyway migrations, replacing the hackathon backend. The DARP, head-to-toe and summary endpoints are removed.
 
