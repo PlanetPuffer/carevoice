@@ -1,10 +1,16 @@
 package com.carevoice.support;
 
 import com.carevoice.demo.DemoScenarios;
+import com.carevoice.recording.AudioStorage;
+import com.carevoice.recording.Recording;
+import com.carevoice.recording.RecordingRepository;
 import com.carevoice.transcript.Transcript;
 import com.carevoice.transcript.TranscriptRepository;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import java.io.ByteArrayInputStream;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -13,12 +19,15 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
+import static org.awaitility.Awaitility.await;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -38,6 +47,12 @@ public abstract class IntegrationTest {
 
     @Autowired
     protected DemoScenarios scenarios;
+
+    @Autowired
+    protected RecordingRepository recordingRepository;
+
+    @Autowired
+    protected AudioStorage audioStorage;
 
     protected record TestDoctor(long id, String email, String token) {}
 
@@ -88,6 +103,32 @@ public abstract class IntegrationTest {
     protected long addTranscript(long encounterId, String scenarioId) {
         return transcriptRepository
                 .save(new Transcript(null, encounterId, scenarios.byId(scenarioId).utterances())).getId();
+    }
+
+    protected record SeededRecording(long recordingId, long transcriptId) {}
+
+    protected SeededRecording addRecording(TestDoctor doctor, long encounterId, String scenarioId) {
+        String stored = audioStorage.store(doctor.id(), "mp3", new ByteArrayInputStream(new byte[] {1, 2, 3, 4}));
+        var utterances = scenarios.byId(scenarioId).utterances();
+        Recording recording = recordingRepository.save(new Recording(doctor.id(), encounterId, "audio/mpeg",
+                "visit.mp3", stored, utterances.get(utterances.size() - 1).end(), Instant.now()));
+        long transcript = transcriptRepository
+                .save(new Transcript(recording.getId(), encounterId, utterances)).getId();
+        return new SeededRecording(recording.getId(), transcript);
+    }
+
+    protected MvcResult uploadRecording(TestDoctor doctor, long encounterId, String filename, String contentType,
+            byte[] bytes) throws Exception {
+        return mvc.perform(as(doctor, multipart("/api/encounters/" + encounterId + "/recordings")
+                        .file(new MockMultipartFile("file", filename, contentType, bytes))))
+                .andReturn();
+    }
+
+    protected JsonNode awaitRecording(TestDoctor doctor, long recordingId, String status) {
+        return await().atMost(Duration.ofSeconds(10)).until(() -> {
+            MvcResult res = mvc.perform(as(doctor, get("/api/recordings/" + recordingId))).andReturn();
+            return read(res);
+        }, r -> status.equals(r.path("status").asText()));
     }
 
     protected long builtInTemplateId(TestDoctor doctor, String name) throws Exception {

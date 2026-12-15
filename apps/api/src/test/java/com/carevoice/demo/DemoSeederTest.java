@@ -3,6 +3,7 @@ package com.carevoice.demo;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -10,10 +11,12 @@ import com.carevoice.doctor.Doctor;
 import com.carevoice.doctor.DoctorRepository;
 import com.carevoice.encounter.EncounterRepository;
 import com.carevoice.patient.PatientRepository;
+import com.carevoice.recording.RecordingStatus;
 import com.carevoice.report.ReportRepository;
 import com.carevoice.report.ReportStatus;
 import com.carevoice.template.TemplateField;
 import com.carevoice.support.IntegrationTest;
+import java.nio.file.Files;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -60,6 +63,26 @@ class DemoSeederTest extends IntegrationTest {
                 assertThat(r.getValues().values()).anyMatch(v -> !v.notMentioned() && !v.evidence().isEmpty());
             });
         }
+    }
+
+    @Test
+    void seed_givesEveryReportedEncounterAReadyRecordingWithItsTranscript() throws Exception {
+        var recordings = recordingRepository.findAll();
+        assertThat(recordings).hasSameSizeAs(reports.findAll().stream().map(r -> r.getEncounterId()).distinct().toList());
+        assertThat(recordings).allSatisfy(r -> {
+            assertThat(r.getStatus()).isEqualTo(RecordingStatus.READY);
+            assertThat(Files.size(audioStorage.resolve(r.getStoragePath()))).isPositive();
+            assertThat(transcriptRepository.findByRecordingId(r.getId())).isPresent();
+        });
+
+        String token = read(mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
+                        .content(body(Map.of("email", "dr.a@carevoice.dev", "password", "carevoice-demo"))))
+                .andReturn()).get("token").asText();
+        long mine = recordings.stream().filter(r -> doctors.findByEmail("dr.a@carevoice.dev")
+                .orElseThrow().getId() == r.getDoctorId()).findFirst().orElseThrow().getId();
+        mvc.perform(get("/api/recordings/" + mine + "/audio").header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Content-Type", "audio/mpeg"));
     }
 
     @Test

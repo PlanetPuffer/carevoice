@@ -43,6 +43,13 @@ public class Transcript {
         this.createdAt = createdAt;
     }
 
+    public void swapSpeakers() {
+        utterances = utterances.stream()
+                .map(u -> new Utterance(u.index(), u.speaker() == Speaker.DOCTOR ? Speaker.PATIENT : Speaker.DOCTOR,
+                        u.start(), u.end(), u.text()))
+                .toList();
+    }
+
     public Long getId() {
         return id;
     }

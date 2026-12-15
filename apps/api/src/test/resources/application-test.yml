@@ -15,3 +15,8 @@ carevoice:
   seed-demo: false
   openai:
     api-key: ""
+  deepgram:
+    api-key: ""
+  audio-dir: target/test-audio
+  recording:
+    max-size: 1MB
