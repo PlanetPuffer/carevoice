@@ -33,7 +33,20 @@ type Session = {
   /** Milliseconds recorded before the current segment. */
   banked: number;
   segmentStart: number | null;
+  /** Set by stop(); settled by whichever of onstop or onerror comes first. */
+  settle: ((blob: Blob) => void) | null;
 };
+
+function takeOf(s: Session) {
+  const type = (s.recorder.mimeType || s.chunks[0]?.type || "audio/webm").split(";")[0];
+  return new Blob(s.chunks, { type });
+}
+
+function settle(s: Session) {
+  const resolve = s.settle;
+  s.settle = null;
+  resolve?.(takeOf(s));
+}
 
 function elapsedMs(s: Session) {
   return s.banked + (s.segmentStart === null ? 0 : performance.now() - s.segmentStart);
@@ -46,6 +59,9 @@ export function useRecorder() {
   const [error, setError] = useState<string | null>(null);
   const session = useRef<Session | null>(null);
 
+  const mounted = useRef(true);
+  const starting = useRef(false);
+
   const teardown = useCallback(() => {
     const s = session.current;
     if (!s) return;
@@ -57,26 +73,34 @@ export function useRecorder() {
     setLevel(0);
   }, []);
 
-  useEffect(() => {
-    return () => {
-      const s = session.current;
-      if (s && s.recorder.state !== "inactive") {
-        s.recorder.ondataavailable = null;
-        s.recorder.onstop = null;
-        s.recorder.stop();
-      }
-      teardown();
-    };
+  /** Stops any live session and throws its audio away. */
+  const discard = useCallback(() => {
+    const s = session.current;
+    if (!s) return;
+    s.recorder.ondataavailable = null;
+    s.recorder.onstop = null;
+    s.recorder.onerror = null;
+    if (s.recorder.state !== "inactive") s.recorder.stop();
+    teardown();
   }, [teardown]);
 
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      discard();
+    };
+  }, [discard]);
+
   const start = useCallback(async () => {
-    if (session.current) return;
+    if (session.current || starting.current) return;
     setError(null);
     if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
       setError("This browser cannot record audio. Upload a file instead.");
       return;
     }
 
+    starting.current = true;
     let stream: MediaStream;
     try {
       stream = await navigator.mediaDevices.getUserMedia({
@@ -84,6 +108,14 @@ export function useRecorder() {
       });
     } catch (e) {
       setError(describe(e));
+      return;
+    } finally {
+      starting.current = false;
+    }
+
+    // The permission prompt can outlive the page.
+    if (!mounted.current) {
+      stream.getTracks().forEach((track) => track.stop());
       return;
     }
 
@@ -106,10 +138,20 @@ export function useRecorder() {
       timer: setInterval(() => setElapsedSec(Math.floor(elapsedMs(s) / 1000)), 250),
       banked: 0,
       segmentStart: performance.now(),
+      settle: null,
     };
     session.current = s;
     recorder.ondataavailable = (event) => {
       if (event.data.size > 0) s.chunks.push(event.data);
+    };
+    recorder.onstop = () => settle(s);
+    recorder.onerror = () => {
+      setError("Recording stopped because the microphone or browser failed. Upload a file instead, or try again.");
+      const stopping = s.settle !== null;
+      settle(s);
+      if (session.current !== s) return;
+      teardown();
+      if (!stopping) setState("idle");
     };
 
     // The level meter is a nicety; recording works without Web Audio.
@@ -135,7 +177,7 @@ export function useRecorder() {
     recorder.start(1000);
     setElapsedSec(0);
     setState("recording");
-  }, []);
+  }, [teardown]);
 
   const pause = useCallback(() => {
     const s = session.current;
@@ -160,10 +202,7 @@ export function useRecorder() {
     const s = session.current;
     if (!s) return Promise.reject(new Error("Not recording"));
     return new Promise<Blob>((resolve) => {
-      s.recorder.onstop = () => {
-        const type = (s.recorder.mimeType || s.chunks[0]?.type || "audio/webm").split(";")[0];
-        resolve(new Blob(s.chunks, { type }));
-      };
+      s.settle = resolve;
       setElapsedSec(Math.floor(elapsedMs(s) / 1000));
       s.recorder.stop();
       teardown();
@@ -172,11 +211,11 @@ export function useRecorder() {
   }, [teardown]);
 
   const reset = useCallback(() => {
-    if (session.current) return;
+    discard();
     setElapsedSec(0);
     setError(null);
     setState("idle");
-  }, []);
+  }, [discard]);
 
   return { state, start, pause, resume, stop, reset, elapsedSec, level, error };
 }

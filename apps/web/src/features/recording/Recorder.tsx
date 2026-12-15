@@ -1,6 +1,15 @@
 import { Mic, Pause, Play, Square, Trash2, UploadCloud } from "lucide-react";
 import { useEffect, useState } from "react";
+import { useBlocker } from "react-router-dom";
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { ApiError } from "@/lib/api";
 import { clock } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -24,13 +33,22 @@ export function Recorder({ encounterId }: { encounterId: number }) {
     if (state === "recording") setLevels((previous) => [...previous.slice(1), level]);
   }, [level, state]);
 
-  // A take that has not been uploaded would be lost on reload.
+  // Audio that has not been uploaded is lost when the page goes away.
+  const unsaved = live || take !== null;
+  const blocker = useBlocker(
+    ({ currentLocation, nextLocation }) => unsaved && currentLocation.pathname !== nextLocation.pathname,
+  );
   useEffect(() => {
-    if (!live && !take) return;
+    if (!unsaved) return;
     const warn = (event: BeforeUnloadEvent) => event.preventDefault();
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
-  }, [live, take]);
+  }, [unsaved]);
+
+  function leave() {
+    discard();
+    blocker.proceed?.();
+  }
 
   async function start() {
     upload.reset();
@@ -63,6 +81,27 @@ export function Recorder({ encounterId }: { encounterId: number }) {
 
   return (
     <div>
+      <Dialog open={blocker.state === "blocked"} onOpenChange={(open) => !open && blocker.reset?.()}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Discard this recording?</DialogTitle>
+            <DialogDescription>
+              {upload.isPending
+                ? "It is still uploading. Leaving now may lose it."
+                : "It has not been saved. Leaving this page throws it away."}
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="secondary" onClick={() => blocker.reset?.()} autoFocus>
+              Keep it
+            </Button>
+            <Button variant="destructive" onClick={leave}>
+              Discard and leave
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
       <p className="sr-only" aria-live="polite">
         {announcement}
       </p>

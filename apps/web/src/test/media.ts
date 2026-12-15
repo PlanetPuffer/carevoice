@@ -7,6 +7,7 @@ export class FakeMediaRecorder {
   mimeType: string;
   ondataavailable: ((event: { data: Blob }) => void) | null = null;
   onstop: (() => void) | null = null;
+  onerror: ((event: Event) => void) | null = null;
 
   constructor(_stream: MediaStream, options?: { mimeType?: string }) {
     this.mimeType = options?.mimeType ?? "";
@@ -25,6 +26,11 @@ export class FakeMediaRecorder {
     this.state = "inactive";
     this.ondataavailable?.({ data: new Blob(["audio"], { type: this.mimeType }) });
     queueMicrotask(() => this.onstop?.());
+  }
+  /** Simulates the browser giving up, e.g. the microphone was unplugged. It fires no stop event. */
+  fail() {
+    this.state = "inactive";
+    this.onerror?.(new Event("error"));
   }
 }
 

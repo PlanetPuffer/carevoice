@@ -70,4 +70,88 @@ describe("useRecorder", () => {
     expect(stopTrack).toHaveBeenCalled();
     expect(FakeMediaRecorder.last?.state).toBe("inactive");
   });
+
+  it("releases the microphone when unmounted while the permission prompt is open", async () => {
+    let grant: (stream: MediaStream) => void = () => {};
+    stubMicrophone(() => new Promise((resolve) => (grant = resolve)));
+    FakeMediaRecorder.last = null;
+    const { result, unmount } = renderHook(() => useRecorder());
+
+    let starting: Promise<void> = Promise.resolve();
+    act(() => {
+      starting = result.current.start();
+    });
+    unmount();
+    await act(async () => {
+      grant(stream);
+      await starting;
+    });
+
+    expect(stopTrack).toHaveBeenCalled();
+    expect(FakeMediaRecorder.last).toBeNull();
+  });
+
+  it("asks for the microphone once when start is pressed twice", async () => {
+    let grant: (stream: MediaStream) => void = () => {};
+    stubMicrophone(() => new Promise((resolve) => (grant = resolve)));
+    const { result } = renderHook(() => useRecorder());
+
+    let first: Promise<void> = Promise.resolve();
+    let second: Promise<void> = Promise.resolve();
+    act(() => {
+      first = result.current.start();
+      second = result.current.start();
+    });
+    await act(async () => {
+      grant(stream);
+      await Promise.all([first, second]);
+    });
+
+    expect(navigator.mediaDevices.getUserMedia).toHaveBeenCalledTimes(1);
+    expect(result.current.state).toBe("recording");
+    expect(stopTrack).not.toHaveBeenCalled();
+  });
+
+  it("reports a recorder failure and releases the microphone", async () => {
+    stubMicrophone(() => Promise.resolve(stream));
+    const { result } = renderHook(() => useRecorder());
+    await act(() => result.current.start());
+
+    act(() => FakeMediaRecorder.last!.fail());
+
+    expect(result.current.state).toBe("idle");
+    expect(result.current.error).toMatch(/Recording stopped/);
+    expect(stopTrack).toHaveBeenCalled();
+  });
+
+  it("still returns the audio when the recorder fails while stopping", async () => {
+    stubMicrophone(() => Promise.resolve(stream));
+    const { result } = renderHook(() => useRecorder());
+    await act(() => result.current.start());
+    const recorder = FakeMediaRecorder.last!;
+    recorder.stop = function () {
+      this.ondataavailable?.({ data: new Blob(["partial"], { type: this.mimeType }) });
+      this.fail();
+    };
+
+    let blob: Blob | undefined;
+    await act(async () => {
+      blob = await result.current.stop();
+    });
+
+    expect(blob?.size).toBeGreaterThan(0);
+    expect(result.current.error).toMatch(/Recording stopped/);
+  });
+
+  it("discards a live recording on reset", async () => {
+    stubMicrophone(() => Promise.resolve(stream));
+    const { result } = renderHook(() => useRecorder());
+    await act(() => result.current.start());
+
+    act(() => result.current.reset());
+
+    expect(result.current.state).toBe("idle");
+    expect(stopTrack).toHaveBeenCalled();
+    expect(FakeMediaRecorder.last?.state).toBe("inactive");
+  });
 });
