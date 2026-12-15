@@ -55,8 +55,9 @@ export async function api<T>(path: string, init: ApiInit = {}): Promise<T> {
 
   if (!response.ok) {
     const error = await toApiError(response);
-    // A 401 without a token is a failed sign-in, which the form reports itself.
-    if (response.status === 401 && token) {
+    // A 401 without a token is a failed sign-in, which the form reports itself. A late 401 for a
+    // token that has since been replaced (sign out, then in as someone else) must not end the new session.
+    if (response.status === 401 && token && tokenStore.get() === token) {
       tokenStore.clear();
       onUnauthorized();
     }

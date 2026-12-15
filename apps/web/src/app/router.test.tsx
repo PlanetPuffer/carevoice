@@ -1,7 +1,7 @@
 import { screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { json, mockFetch, problem } from "@/test/http";
-import { renderRoutes, signIn } from "@/test/render";
+import { DOCTOR, renderRoutes, signIn } from "@/test/render";
 import { routes } from "./router";
 
 const EMPTY_DASHBOARD = { patientCount: 0, draftCount: 0, signedThisWeek: 0, recentEncounters: [], drafts: [] };
@@ -34,6 +34,26 @@ describe("routes", () => {
 
     expect(await screen.findByRole("heading", { name: "Sign in" })).toBeInTheDocument();
     expect(router.state.location.pathname).toBe("/login");
+  });
+
+  it("keeps the session when the server fails while checking it", async () => {
+    let meCalls = 0;
+    mockFetch({
+      ...signIn(),
+      "GET /api/me": () =>
+        ++meCalls === 1 ? problem(500, "Internal Server Error", "Something went wrong") : json(DOCTOR),
+      "GET /api/dashboard": () => json(EMPTY_DASHBOARD),
+    });
+    const { user, router } = renderRoutes(routes, "/");
+
+    expect(await screen.findByRole("heading", { name: "Could not reach CareVoice" })).toBeInTheDocument();
+    expect(localStorage.getItem("carevoice.token")).toBe("test-token");
+    expect(router.state.location.pathname).toBe("/");
+
+    await user.click(screen.getByRole("button", { name: "Try again" }));
+
+    expect(await screen.findByRole("navigation", { name: "Main" })).toBeInTheDocument();
+    expect(meCalls).toBe(2);
   });
 
   it("signs out from the sidebar", async () => {

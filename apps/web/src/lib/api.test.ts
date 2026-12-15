@@ -48,6 +48,23 @@ describe("api", () => {
     expect(onUnauthorized).toHaveBeenCalledOnce();
   });
 
+  it("ignores a late 401 for a token that has since been replaced", async () => {
+    tokenStore.set("old-token");
+    const onUnauthorized = vi.fn();
+    setUnauthorizedHandler(onUnauthorized);
+    mockFetch({
+      "GET /api/dashboard": () => {
+        tokenStore.set("new-token");
+        return problem(401, "Unauthorized", "Token expired");
+      },
+    });
+
+    await expect(api("/dashboard")).rejects.toMatchObject({ status: 401 });
+
+    expect(tokenStore.get()).toBe("new-token");
+    expect(onUnauthorized).not.toHaveBeenCalled();
+  });
+
   it("leaves a failed sign-in to the form", async () => {
     const onUnauthorized = vi.fn();
     setUnauthorizedHandler(onUnauthorized);
