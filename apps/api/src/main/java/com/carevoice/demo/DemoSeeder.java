@@ -9,12 +9,19 @@ import com.carevoice.encounter.EncounterRepository;
 import com.carevoice.patient.Patient;
 import com.carevoice.patient.PatientRepository;
 import com.carevoice.patient.Sex;
+import com.carevoice.recording.AudioStorage;
+import com.carevoice.recording.Recording;
+import com.carevoice.recording.RecordingRepository;
 import com.carevoice.report.Report;
 import com.carevoice.report.ReportRepository;
 import com.carevoice.template.Template;
 import com.carevoice.template.TemplateRepository;
 import com.carevoice.transcript.Transcript;
 import com.carevoice.transcript.TranscriptRepository;
+import com.carevoice.transcript.Utterance;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.UncheckedIOException;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
@@ -24,6 +31,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -33,6 +41,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class DemoSeeder implements ApplicationRunner {
 
     static final String DEMO_PASSWORD = "carevoice-demo";
+    private static final String SAMPLE_AUDIO = "sample-visit.mp3";
 
     private static final Logger log = LoggerFactory.getLogger(DemoSeeder.class);
 
@@ -103,20 +112,24 @@ public class DemoSeeder implements ApplicationRunner {
     private final PatientRepository patients;
     private final EncounterRepository encounters;
     private final TemplateRepository templates;
+    private final RecordingRepository recordings;
     private final TranscriptRepository transcripts;
+    private final AudioStorage storage;
     private final ReportRepository reports;
     private final DemoScenarios scenarios;
     private final PasswordEncoder encoder;
     private final DemoReportFiller filler = new DemoReportFiller();
 
     DemoSeeder(DoctorRepository doctors, PatientRepository patients, EncounterRepository encounters,
-            TemplateRepository templates, TranscriptRepository transcripts, ReportRepository reports,
-            DemoScenarios scenarios, PasswordEncoder encoder) {
+            TemplateRepository templates, RecordingRepository recordings, TranscriptRepository transcripts,
+            ReportRepository reports, AudioStorage storage, DemoScenarios scenarios, PasswordEncoder encoder) {
         this.doctors = doctors;
         this.patients = patients;
         this.encounters = encounters;
         this.templates = templates;
+        this.recordings = recordings;
         this.transcripts = transcripts;
+        this.storage = storage;
         this.reports = reports;
         this.scenarios = scenarios;
         this.encoder = encoder;
@@ -148,11 +161,15 @@ public class DemoSeeder implements ApplicationRunner {
         log.info("Seeded {} demo doctors", DOCTORS.size());
     }
 
-    // Seeded without recordings, so reports are built from the matching demo scenario's transcript.
+    // Every seeded recording plays the same sample clip; its transcript comes from the scenario matching the reason.
     private void seedReport(Doctor doctor, Encounter encounter, SeedReport spec) {
         Instant recordedAt = encounter.getStartedAt().plus(30, ChronoUnit.MINUTES);
-        Transcript transcript = transcripts.save(new Transcript(null, encounter.getId(),
-                scenarios.pick(encounter.getReason()).utterances(), recordedAt));
+        List<Utterance> utterances = scenarios.pick(encounter.getReason()).utterances();
+        Recording recording = recordings.save(new Recording(doctor.getId(), encounter.getId(), "audio/mpeg",
+                SAMPLE_AUDIO, storeSampleAudio(doctor.getId()), utterances.get(utterances.size() - 1).end(),
+                recordedAt));
+        Transcript transcript = transcripts.save(
+                new Transcript(recording.getId(), encounter.getId(), utterances, recordedAt));
         Template template = templates.findByBuiltInTrueAndName(spec.template()).orElseThrow();
         Instant generatedAt = recordedAt.plus(1, ChronoUnit.MINUTES);
         Report report = new Report(doctor.getId(), encounter.getPatientId(), encounter.getId(), template.getId(),
@@ -164,5 +181,13 @@ public class DemoSeeder implements ApplicationRunner {
             report.sign(doctor.getId(), generatedAt.plus(45, ChronoUnit.MINUTES));
         }
         reports.save(report);
+    }
+
+    private String storeSampleAudio(long doctorId) {
+        try (InputStream in = new ClassPathResource("demo/" + SAMPLE_AUDIO).getInputStream()) {
+            return storage.store(doctorId, "mp3", in);
+        } catch (IOException e) {
+            throw new UncheckedIOException("Cannot read the demo audio clip", e);
+        }
     }
 }
