@@ -1,5 +1,6 @@
 package com.carevoice.ai;
 
+import com.carevoice.demo.DemoScenarios;
 import com.carevoice.template.HeuristicTemplateExtractor;
 import com.carevoice.template.TemplateExtractor;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -17,13 +18,13 @@ public class AiConfig {
     private static final Logger log = LoggerFactory.getLogger(AiConfig.class);
 
     @Bean
-    ReportFiller reportFiller(OpenAiProperties openai, ObjectMapper mapper) {
+    ReportFiller reportFiller(OpenAiProperties openai, ObjectMapper mapper, DemoScenarios scenarios) {
         if (StringUtils.hasText(openai.apiKey())) {
             log.info("Report filling: OpenAI ({})", openai.model());
             return new OpenAiReportFiller(client(openai), mapper);
         }
         log.info("Report filling: demo mode (no OPENAI_API_KEY)");
-        return new DemoReportFiller();
+        return new DemoReportFiller(scenarios);
     }
 
     @Bean

@@ -7,6 +7,7 @@ import com.carevoice.report.EvidenceRef;
 import com.carevoice.report.FieldValue;
 import com.carevoice.template.TemplateField;
 import com.carevoice.template.TemplateField.Kind;
+import com.carevoice.transcript.Speaker;
 import com.carevoice.transcript.Utterance;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.List;
@@ -16,7 +17,7 @@ import org.junit.jupiter.api.Test;
 class DemoReportFillerTest {
 
     private final DemoScenarios scenarios = new DemoScenarios(new ObjectMapper());
-    private final DemoReportFiller filler = new DemoReportFiller();
+    private final DemoReportFiller filler = new DemoReportFiller(scenarios);
 
     private static TemplateField field(String key, Kind kind) {
         return new TemplateField(key, key, "", kind);
@@ -24,7 +25,9 @@ class DemoReportFillerTest {
 
     @Test
     void respiratoryChiefComplaint_citesAnUtteranceMentioningTheComplaint() {
-        List<Utterance> utterances = scenarios.byId("respiratory").utterances();
+        // Dropping the last line means the transcript no longer matches the scenario, so keywords apply.
+        List<Utterance> all = scenarios.byId("respiratory").utterances();
+        List<Utterance> utterances = all.subList(0, all.size() - 1);
 
         TemplateField field = field("chief_complaint", Kind.TEXT);
         Map<String, FieldValue> values = filler.fill(List.of(field), List.of(new TranscriptInput(11, utterances)));
@@ -91,5 +94,72 @@ class DemoReportFillerTest {
                 .get("chief_complaint");
 
         assertThat(value.evidence()).extracting(EvidenceRef::transcriptId).containsOnly(2L);
+    }
+
+    @Test
+    void scenarioTranscript_getsTheCuratedNote() {
+        DemoScenarios.Scenario scenario = scenarios.byId("respiratory");
+
+        FieldValue value = filler.fill(List.of(field("assessment", Kind.TEXT)),
+                List.of(new TranscriptInput(7, scenario.utterances()))).get("assessment");
+
+        DemoScenarios.Note note = scenario.notes().get("assessment");
+        assertThat(value.text()).isEqualTo(note.text());
+        assertThat(value.evidence()).containsExactlyElementsOf(
+                note.evidence().stream().map(i -> new EvidenceRef(7, i)).toList());
+    }
+
+    @Test
+    void scenarioNotMentioned_isMissing() {
+        FieldValue value = filler.fill(List.of(field("neurological", Kind.TEXT)),
+                List.of(new TranscriptInput(7, scenarios.byId("respiratory").utterances()))).get("neurological");
+
+        assertThat(value).isEqualTo(FieldValue.missing());
+    }
+
+    @Test
+    void retimedTranscript_stillMatches() {
+        List<Utterance> retimed = scenarios.byId("respiratory").utterances().stream()
+                .map(u -> new Utterance(u.index(), u.speaker(), u.start() + 1, u.end() + 2, u.text())).toList();
+
+        FieldValue value = filler.fill(List.of(field("follow_up", Kind.TEXT)), List.of(new TranscriptInput(7, retimed)))
+                .get("follow_up");
+
+        assertThat(value.text()).isEqualTo(scenarios.byId("respiratory").notes().get("follow_up").text());
+    }
+
+    @Test
+    void otherTranscript_keepsTheKeywordFill() {
+        List<Utterance> custom = List.of(new Utterance(0, Speaker.DOCTOR, 0, 2, "Tell me about the cough."),
+                new Utterance(1, Speaker.PATIENT, 2, 4, "It started last week."));
+
+        FieldValue value = filler.fill(List.of(field("chief_complaint", Kind.TEXT)),
+                List.of(new TranscriptInput(3, custom))).get("chief_complaint");
+
+        assertThat(value.text()).isEqualTo("Tell me about the cough.");
+        assertThat(value.evidence()).containsExactly(new EvidenceRef(3, 0));
+    }
+
+    @Test
+    void uploadedFieldOnScenarioTranscript_keepsTheKeywordFill() {
+        TemplateField uploaded = new TemplateField("household", "Brother", "", Kind.TEXT);
+        List<Utterance> utterances = scenarios.byId("respiratory").utterances();
+
+        FieldValue value = filler.fill(List.of(uploaded), List.of(new TranscriptInput(7, utterances)))
+                .get("household");
+
+        assertThat(value.text()).isEqualTo(utterances.get(11).text().trim());
+        assertThat(value.evidence()).containsExactly(new EvidenceRef(7, 11));
+    }
+
+    @Test
+    void twoTranscripts_citeTheMatchingOne() {
+        List<Utterance> other = List.of(new Utterance(0, Speaker.DOCTOR, 0, 2, "Nothing relevant here."));
+
+        FieldValue value = filler.fill(List.of(field("plan", Kind.LIST)), List.of(
+                new TranscriptInput(1, other), new TranscriptInput(2, scenarios.byId("chest-pain").utterances())))
+                .get("plan");
+
+        assertThat(value.evidence()).isNotEmpty().extracting(EvidenceRef::transcriptId).containsOnly(2L);
     }
 }

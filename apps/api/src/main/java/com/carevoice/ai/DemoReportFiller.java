@@ -1,5 +1,7 @@
 package com.carevoice.ai;
 
+import com.carevoice.demo.DemoScenarios;
+import com.carevoice.demo.DemoScenarios.Note;
 import com.carevoice.report.EvidenceRef;
 import com.carevoice.report.FieldValue;
 import com.carevoice.template.TemplateField;
@@ -11,11 +13,15 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
-/** Offline stand-in for the AI filler: picks the lines that best match each field's keywords. */
+/**
+ * Offline stand-in for the AI filler. Transcripts copied from a demo scenario get that scenario's curated notes;
+ * anything else falls back to the lines that best match each field's keywords.
+ */
 public class DemoReportFiller implements ReportFiller {
 
     private static final int MAX_LINES = 3;
@@ -74,6 +80,12 @@ public class DemoReportFiller implements ReportFiller {
             Map.entry("when_to_get_help", List.of("emergency", "worse", "call", "urgent", "if you", "fever",
                     "can't breathe", "chest pain")));
 
+    private final DemoScenarios scenarios;
+
+    public DemoReportFiller(DemoScenarios scenarios) {
+        this.scenarios = scenarios;
+    }
+
     private record Candidate(long transcriptId, Utterance utterance, int order, int score) {}
 
     /** Built-in fields use a curated list; uploaded fields fall back to words from their label. */
@@ -92,9 +104,26 @@ public class DemoReportFiller implements ReportFiller {
     public Map<String, FieldValue> fill(List<TemplateField> fields, List<TranscriptInput> transcripts) {
         Map<String, FieldValue> values = new LinkedHashMap<>();
         for (TemplateField field : fields) {
-            values.put(field.key(), valueFor(field, transcripts));
+            values.put(field.key(), curatedValue(field, transcripts).orElseGet(() -> valueFor(field, transcripts)));
         }
         return values;
+    }
+
+    private Optional<FieldValue> curatedValue(TemplateField field, List<TranscriptInput> transcripts) {
+        for (TranscriptInput transcript : transcripts) {
+            Optional<Note> note = scenarios.match(transcript.utterances())
+                    .map(scenario -> scenario.notes().get(field.key()));
+            if (note.isPresent()) {
+                Note n = note.get();
+                if (n.notMentioned()) {
+                    return Optional.of(FieldValue.missing());
+                }
+                List<EvidenceRef> evidence = n.evidence().stream()
+                        .map(index -> new EvidenceRef(transcript.transcriptId(), index)).toList();
+                return Optional.of(FieldValue.of(n.text(), evidence));
+            }
+        }
+        return Optional.empty();
     }
 
     private static FieldValue valueFor(TemplateField field, List<TranscriptInput> transcripts) {

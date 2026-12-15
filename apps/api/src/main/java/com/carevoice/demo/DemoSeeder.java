@@ -122,7 +122,7 @@ public class DemoSeeder implements ApplicationRunner {
     private final AuditRepository audit;
     private final DemoScenarios scenarios;
     private final PasswordEncoder encoder;
-    private final DemoReportFiller filler = new DemoReportFiller();
+    private final DemoReportFiller filler;
 
     DemoSeeder(DoctorRepository doctors, PatientRepository patients, EncounterRepository encounters,
             TemplateRepository templates, RecordingRepository recordings, TranscriptRepository transcripts,
@@ -137,6 +137,7 @@ public class DemoSeeder implements ApplicationRunner {
         this.reports = reports;
         this.audit = audit;
         this.scenarios = scenarios;
+        this.filler = new DemoReportFiller(scenarios);
         this.encoder = encoder;
     }
 
