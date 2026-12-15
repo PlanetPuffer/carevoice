@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { json, mockFetch, problem } from "@/test/http";
-import { api, ApiError, setUnauthorizedHandler, tokenStore } from "./api";
+import { api, apiBlob, ApiError, setUnauthorizedHandler, tokenStore, upload } from "./api";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -81,5 +81,48 @@ describe("api", () => {
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("Failed to fetch")));
 
     await expect(api("/dashboard")).rejects.toMatchObject({ status: 0, title: "Network error" });
+  });
+
+  it("fetches binary resources with the bearer token", async () => {
+    tokenStore.set("abc");
+    const fetch = mockFetch({
+      "GET /api/recordings/5/audio": () => new Response("RIFF", { headers: { "Content-Type": "audio/wav" } }),
+    });
+
+    const blob = await apiBlob("/recordings/5/audio");
+
+    expect(await blob.text()).toBe("RIFF");
+    const headers = new Headers(fetch.mock.calls[0][1]?.headers);
+    expect(headers.get("Authorization")).toBe("Bearer abc");
+    expect(headers.get("Accept")).toBe("*/*");
+  });
+
+  it("uploads multipart data with the bearer token and reports progress", async () => {
+    tokenStore.set("abc");
+    const fetch = mockFetch({ "POST /api/encounters/7/recordings": () => json({ id: 1, status: "PROCESSING" }, 202) });
+    const form = new FormData();
+    form.append("file", new Blob(["x"], { type: "audio/webm" }), "visit.webm");
+    const progress: number[] = [];
+
+    await expect(
+      upload("/encounters/7/recordings", form, { onProgress: (f) => progress.push(f) }),
+    ).resolves.toEqual({ id: 1, status: "PROCESSING" });
+
+    expect(progress).toEqual([0.5, 1]);
+    const [, init] = fetch.mock.calls[0];
+    expect(new Headers(init?.headers).get("Authorization")).toBe("Bearer abc");
+    expect(init?.body).toBe(form);
+  });
+
+  it("turns a rejected upload into an ApiError", async () => {
+    mockFetch({
+      "POST /api/encounters/7/recordings": () =>
+        problem(415, "Unsupported Media Type", "Unsupported audio type; use webm, ogg, mp3, wav, mp4 or m4a"),
+    });
+
+    await expect(upload("/encounters/7/recordings", new FormData())).rejects.toMatchObject({
+      status: 415,
+      detail: "Unsupported audio type; use webm, ogg, mp3, wav, mp4 or m4a",
+    });
   });
 });

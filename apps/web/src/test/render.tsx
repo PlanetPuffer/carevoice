@@ -33,5 +33,5 @@ export function renderRoutes(routes: RouteObject[], path = "/") {
       </AuthProvider>
     </QueryClientProvider>,
   );
-  return { router, user };
+  return { router, user, queryClient };
 }

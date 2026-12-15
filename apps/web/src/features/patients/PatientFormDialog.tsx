@@ -36,24 +36,36 @@ function validate(form: Form): Errors {
   return errors;
 }
 
+function toForm(patient: Patient): Form {
+  const { name, dateOfBirth, sex, healthNumber, allergies, notes } = patient;
+  return { name, dateOfBirth, sex, healthNumber, allergies, notes };
+}
+
 type PatientFormDialogProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** Edit this patient instead of adding a new one. */
+  patient?: Patient;
   onCreated?: (patient: Patient) => void;
 };
 
-export function PatientFormDialog({ open, onOpenChange, onCreated }: PatientFormDialogProps) {
+export function PatientFormDialog({ open, onOpenChange, patient, onCreated }: PatientFormDialogProps) {
   const queryClient = useQueryClient();
-  const [form, setForm] = useState<Form>(EMPTY);
+  const initial = patient ? toForm(patient) : EMPTY;
+  const [form, setForm] = useState<Form>(initial);
   const [errors, setErrors] = useState<Errors>({});
   const [formError, setFormError] = useState<string | null>(null);
 
-  const create = useMutation({
-    mutationFn: (input: PatientInput) => api<Patient>("/patients", { method: "POST", json: input }),
-    onSuccess: (patient) => {
+  const save = useMutation({
+    mutationFn: (input: PatientInput) =>
+      patient
+        ? api<Patient>(`/patients/${patient.id}`, { method: "PATCH", json: input })
+        : api<Patient>("/patients", { method: "POST", json: input }),
+    onSuccess: (saved) => {
       queryClient.invalidateQueries({ queryKey: ["patients"] });
       queryClient.invalidateQueries({ queryKey: ["dashboard"] });
-      onCreated?.(patient);
+      if (patient) queryClient.invalidateQueries({ queryKey: ["patient", patient.id] });
+      else onCreated?.(saved);
       close(false);
     },
     onError: (error) => {
@@ -69,10 +81,10 @@ export function PatientFormDialog({ open, onOpenChange, onCreated }: PatientForm
 
   function close(next: boolean) {
     if (!next) {
-      setForm(EMPTY);
+      setForm(initial);
       setErrors({});
       setFormError(null);
-      create.reset();
+      save.reset();
     }
     onOpenChange(next);
   }
@@ -88,7 +100,7 @@ export function PatientFormDialog({ open, onOpenChange, onCreated }: PatientForm
     const found = validate(form);
     setErrors(found);
     if (Object.keys(found).length > 0) return;
-    create.mutate({
+    save.mutate({
       ...form,
       sex: form.sex as Sex,
       name: form.name.trim(),
@@ -102,8 +114,10 @@ export function PatientFormDialog({ open, onOpenChange, onCreated }: PatientForm
     <Dialog open={open} onOpenChange={close}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Add patient</DialogTitle>
-          <DialogDescription>Only you can see the patients you add.</DialogDescription>
+          <DialogTitle>{patient ? "Edit patient" : "Add patient"}</DialogTitle>
+          <DialogDescription>
+            {patient ? "Changes show on reports you export from now on." : "Only you can see the patients you add."}
+          </DialogDescription>
         </DialogHeader>
 
         <form id="patient-form" onSubmit={onSubmit} noValidate className="grid gap-4">
@@ -154,8 +168,8 @@ export function PatientFormDialog({ open, onOpenChange, onCreated }: PatientForm
           <Button variant="secondary" onClick={() => close(false)}>
             Cancel
           </Button>
-          <Button type="submit" form="patient-form" disabled={create.isPending}>
-            {create.isPending ? "Saving…" : "Add patient"}
+          <Button type="submit" form="patient-form" disabled={save.isPending}>
+            {save.isPending ? "Saving…" : patient ? "Save changes" : "Add patient"}
           </Button>
         </DialogFooter>
       </DialogContent>
