@@ -47,5 +47,11 @@ carevoice:
     api-key: ${OPENAI_API_KEY:}
     model: ${OPENAI_MODEL:gpt-4o-mini}
     base-url: https://api.openai.com
+  deepgram:
+    api-key: ${DEEPGRAM_API_KEY:}
+    base-url: https://api.deepgram.com
+  audio-dir: ${AUDIO_DIR:./data/audio}
+  recording:
+    max-size: 100MB
   cors:
     allowed-origins: http://localhost:5173
