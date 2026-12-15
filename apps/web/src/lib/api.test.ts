@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { json, mockFetch, problem } from "@/test/http";
-import { api, apiBlob, ApiError, setUnauthorizedHandler, tokenStore, upload } from "./api";
+import { api, apiBlob, ApiError, attachmentFilename, setUnauthorizedHandler, tokenStore, upload } from "./api";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -124,5 +124,15 @@ describe("api", () => {
       status: 415,
       detail: "Unsupported audio type; use webm, ogg, mp3, wav, mp4 or m4a",
     });
+  });
+});
+
+describe("attachmentFilename", () => {
+  it("reads quoted, bare and RFC 5987 encoded names", () => {
+    expect(attachmentFilename('attachment; filename="report.pdf"')).toBe("report.pdf");
+    expect(attachmentFilename("attachment; filename=report.docx")).toBe("report.docx");
+    expect(attachmentFilename("attachment; filename=\"a.pdf\"; filename*=UTF-8''r%C3%A9sum%C3%A9.pdf")).toBe("résumé.pdf");
+    expect(attachmentFilename("inline")).toBeNull();
+    expect(attachmentFilename(null)).toBeNull();
   });
 });
