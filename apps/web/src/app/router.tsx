@@ -7,6 +7,7 @@ import { PatientProfilePage } from "@/features/patients/PatientProfilePage";
 import { PatientsPage } from "@/features/patients/PatientsPage";
 import { AppShell } from "./AppShell";
 import { NotFoundPage } from "./NotFoundPage";
+import { RouteErrorPage } from "./RouteErrorPage";
 import { GuestOnly, ProtectedRoute } from "./ProtectedRoute";
 
 export const routes: RouteObject[] = [
@@ -31,10 +32,12 @@ export const routes: RouteObject[] = [
           {
             path: "/reports/:id",
             handle: { wide: true },
+            errorElement: <RouteErrorPage />,
             lazy: () => import("@/features/reports/ReportEditorPage").then((m) => ({ Component: m.ReportEditorPage })),
           },
           {
             path: "/templates",
+            errorElement: <RouteErrorPage />,
             lazy: () => import("@/features/templates/TemplatesPage").then((m) => ({ Component: m.TemplatesPage })),
           },
           { path: "*", element: <NotFoundPage /> },
