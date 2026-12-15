@@ -2,7 +2,7 @@ import { FileAudio } from "lucide-react";
 import { useRef, useState, type DragEvent } from "react";
 import { ApiError } from "@/lib/api";
 import { cn } from "@/lib/utils";
-import { AUDIO_ACCEPT, AUDIO_HINT, audioFileProblem } from "./audioFiles";
+import { asUploadable, AUDIO_ACCEPT, AUDIO_HINT, audioFileProblem } from "./audioFiles";
 import { UploadProgress } from "./UploadProgress";
 import { useUploadRecording } from "./useUploadRecording";
 
@@ -17,7 +17,7 @@ export function AudioUpload({ encounterId }: { encounterId: number }) {
     upload.reset();
     const found = audioFileProblem(file);
     setProblem(found);
-    if (!found) upload.mutate({ file, filename: file.name });
+    if (!found) upload.mutate({ file: asUploadable(file), filename: file.name });
   }
 
   function onDrop(event: DragEvent) {

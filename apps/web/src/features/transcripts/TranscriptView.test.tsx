@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { TRANSCRIPT } from "@/test/fixtures";
 import { json, mockFetch } from "@/test/http";
@@ -85,5 +85,28 @@ describe("TranscriptView", () => {
     expect(document.getElementById("u-12-2")!.className).toContain("ring-accent");
     expect(document.getElementById("u-12-0")!.className).not.toContain("ring-accent");
     expect(screen.getByText("night", { selector: "mark" })).toBeInTheDocument();
+  });
+
+  it("pauses the other recording when one starts playing", () => {
+    mockFetch(signIn());
+    const pause = vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
+    renderRoutes([
+      {
+        path: "/",
+        element: (
+          <>
+            <TranscriptView transcript={TRANSCRIPT} title="Recording 1" />
+            <TranscriptView transcript={{ ...TRANSCRIPT, id: 13, recordingId: 22 }} title="Recording 2" />
+          </>
+        ),
+      },
+    ]);
+    const [first, second] = document.querySelectorAll("audio");
+
+    fireEvent.play(first);
+    expect(pause).not.toHaveBeenCalled();
+    fireEvent.play(second);
+
+    expect(pause.mock.contexts).toEqual([first]);
   });
 });

@@ -2,6 +2,9 @@ import { useQuery } from "@tanstack/react-query";
 import { useCallback, useEffect, useRef, useState, type SyntheticEvent } from "react";
 import { apiBlob } from "@/lib/api";
 
+/** Only one recording plays at a time across the page. */
+let playingElement: HTMLAudioElement | null = null;
+
 /**
  * Plays a recording's audio. The audio endpoint needs the bearer token, so the file is fetched as a
  * blob on first play and served to the <audio> element from an object URL.
@@ -73,7 +76,11 @@ export function useRecordingAudio(recordingId: number, knownDuration: number | n
       }
     },
     onTimeUpdate: (event: SyntheticEvent<HTMLAudioElement>) => setTime(event.currentTarget.currentTime),
-    onPlay: () => setPlaying(true),
+    onPlay: (event: SyntheticEvent<HTMLAudioElement>) => {
+      if (playingElement && playingElement !== event.currentTarget) playingElement.pause();
+      playingElement = event.currentTarget;
+      setPlaying(true);
+    },
     onPause: () => setPlaying(false),
     onEnded: () => setPlaying(false),
     // A new source resets the element without a pause event.
