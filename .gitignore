@@ -1,0 +1,22 @@
+# Environment
+.env
+.env.*
+!.env.example
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/
+*.iml
+
+# Build output
+node_modules/
+dist/
+target/
+coverage/
+playwright-report/
+test-results/
+
+# Logs
+logs/
+*.log
