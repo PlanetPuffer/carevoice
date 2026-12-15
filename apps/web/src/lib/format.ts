@@ -83,3 +83,10 @@ export function clock(totalSeconds: number) {
 export function speakerLabel(speaker: Speaker) {
   return speaker === "DOCTOR" ? "Doctor" : "Patient";
 }
+
+/** "Mar 2, 2026 at 4:20 PM" */
+export function dateTime(iso: string) {
+  const date = new Date(iso);
+  const day = date.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+  return `${day} at ${timeOfDay(iso)}`;
+}

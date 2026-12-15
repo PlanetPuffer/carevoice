@@ -1,6 +1,6 @@
 import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ENCOUNTER, READY_RECORDING, TEMPLATES, TRANSCRIPT } from "@/test/fixtures";
+import { DRAFT_ENCOUNTER, ENCOUNTER, READY_RECORDING, TEMPLATES, TRANSCRIPT } from "@/test/fixtures";
 import { json, mockFetch, problem } from "@/test/http";
 import { renderRoutes, signIn } from "@/test/render";
 import type { EncounterDetail } from "@/lib/types";
@@ -90,7 +90,7 @@ describe("EncounterPage", () => {
   });
 
   it("swaps the speaker labels and refreshes transcript search", async () => {
-    let server = ENCOUNTER;
+    let server = DRAFT_ENCOUNTER;
     mockFetch({
       ...signIn(),
       "GET /api/encounters/8": () => json(server),
@@ -103,7 +103,7 @@ describe("EncounterPage", () => {
             speaker: u.speaker === "DOCTOR" ? ("PATIENT" as const) : ("DOCTOR" as const),
           })),
         };
-        server = { ...ENCOUNTER, transcripts: [swapped] };
+        server = { ...DRAFT_ENCOUNTER, transcripts: [swapped] };
         return json(swapped);
       },
     });
@@ -115,6 +115,36 @@ describe("EncounterPage", () => {
     await waitFor(() => expect(document.getElementById("u-12-0")).toHaveTextContent(/^Patient/));
     expect(document.getElementById("u-12-1")).toHaveTextContent(/^Doctor/);
     expect(queryClient.getQueryState(["transcript-search", 3, "cough"])?.isInvalidated).toBe(true);
+  });
+
+  it("does not offer to swap speakers once a report of the visit is signed", async () => {
+    mockFetch({ ...signIn(), "GET /api/encounters/8": () => json(ENCOUNTER), "GET /api/templates": () => json(TEMPLATES) });
+    renderRoutes(routes, "/encounters/8");
+
+    expect(await screen.findByRole("list", { name: "Recording 1 transcript" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Swap speakers" })).not.toBeInTheDocument();
+  });
+
+  it("explains a refused swap and refreshes the visit", async () => {
+    let server = DRAFT_ENCOUNTER;
+    mockFetch({
+      ...signIn(),
+      "GET /api/encounters/8": () => json(server),
+      "GET /api/templates": () => json(TEMPLATES),
+      "POST /api/transcripts/12/swap-speakers": () => {
+        server = ENCOUNTER;
+        return problem(409, "Conflict", "This visit has a signed report; its transcripts can no longer change.");
+      },
+    });
+    const { user } = renderRoutes(routes, "/encounters/8");
+
+    await user.click(await screen.findByRole("button", { name: "Swap speakers" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "This visit has a signed report; its transcripts can no longer change.",
+    );
+    await waitFor(() => expect(screen.queryByRole("button", { name: "Swap speakers" })).not.toBeInTheDocument());
+    expect(screen.getByRole("link", { name: /SOAP/ })).toHaveTextContent("Signed");
   });
 
   it("brings a linked transcript line into focus", async () => {

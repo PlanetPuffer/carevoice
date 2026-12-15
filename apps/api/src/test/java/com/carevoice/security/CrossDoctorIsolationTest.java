@@ -1,5 +1,6 @@
 package com.carevoice.security;
 
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.request;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -9,6 +10,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -28,11 +30,12 @@ class CrossDoctorIsolationTest extends IntegrationTest {
     private long reportId;
     private long recordingId;
     private long transcriptId;
+    private TestDoctor doctorA;
     private TestDoctor doctorB;
 
     @BeforeEach
     void setUp() throws Exception {
-        TestDoctor doctorA = registerDoctor();
+        doctorA = registerDoctor();
         doctorB = registerDoctor();
         patientId = createPatient(doctorA, "Maria Santos", "HN-1001");
         encounterId = createEncounter(doctorA, patientId, "Persistent cough");
@@ -84,6 +87,15 @@ class CrossDoctorIsolationTest extends IntegrationTest {
         mvc.perform(as(doctorB, req))
                 .andExpect(status().isNotFound())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON));
+    }
+
+    /** A 409 here would tell a stranger the transcript exists and its visit is signed. */
+    @Test
+    void swapSpeakersOnASignedVisit_isStill404ForAnotherDoctor() throws Exception {
+        mvc.perform(as(doctorA, post("/api/reports/" + reportId + "/sign"))).andExpect(status().isOk());
+
+        mvc.perform(as(doctorB, post("/api/transcripts/" + transcriptId + "/swap-speakers")))
+                .andExpect(status().isNotFound());
     }
 
     @ParameterizedTest(name = "{0} {1} (missing id)")

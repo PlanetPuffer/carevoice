@@ -1,4 +1,12 @@
-import type { EncounterDetail, PatientDetail, PatientSummary, Recording, Template, Transcript } from "@/lib/types";
+import type {
+  EncounterDetail,
+  PatientDetail,
+  PatientSummary,
+  Recording,
+  Report,
+  Template,
+  Transcript,
+} from "@/lib/types";
 
 export const PATIENTS: PatientSummary[] = [
   {
@@ -87,8 +95,54 @@ export const ENCOUNTER: EncounterDetail = {
   ],
 };
 
+/** The same visit before its report was signed. */
+export const DRAFT_ENCOUNTER: EncounterDetail = {
+  ...ENCOUNTER,
+  reports: ENCOUNTER.reports.map((report) => ({ ...report, status: "DRAFT", signedAt: null })),
+};
+
 export const TEMPLATES: Template[] = [
   { id: 1, name: "General note", description: "A general clinical note.", builtIn: true, fields: [], sourceFilename: null },
   { id: 2, name: "SOAP", description: "Subjective, Objective, Assessment, Plan.", builtIn: true, fields: [], sourceFilename: null },
   { id: 9, name: "Clinic intake", description: "", builtIn: false, fields: [], sourceFilename: "intake.docx" },
 ];
+
+export const REPORT: Report = {
+  id: 30,
+  encounterId: 8,
+  patientId: 3,
+  patientName: "Maria Santos",
+  templateName: "SOAP",
+  fields: [
+    { key: "subjective", label: "Subjective", instructions: "What the patient reported.", kind: "TEXT" },
+    { key: "objective", label: "Objective", instructions: "Examination findings.", kind: "TEXT" },
+    { key: "assessment", label: "Assessment", instructions: "The impression.", kind: "TEXT" },
+    { key: "plan", label: "Plan", instructions: "What was agreed.", kind: "LIST" },
+  ],
+  values: {
+    subjective: {
+      text: "Two weeks of cough, worse at night.",
+      evidence: [
+        { transcriptId: 12, utteranceIndex: 1 },
+        { transcriptId: 12, utteranceIndex: 2 },
+      ],
+      notMentioned: false,
+      edited: false,
+    },
+    objective: { text: "", evidence: [], notMentioned: true, edited: false },
+    assessment: { text: "Likely post-viral cough.", evidence: [], notMentioned: false, edited: false },
+    plan: { text: "- Chest X-ray\n- Review in one week", evidence: [{ transcriptId: 12, utteranceIndex: 0 }], notMentioned: false, edited: true },
+  },
+  status: "DRAFT",
+  generatedAt: "2026-03-02T16:00:00Z",
+  signedAt: null,
+  signedBy: null,
+  hasNewerRecordings: false,
+};
+
+export const SIGNED_REPORT: Report = {
+  ...REPORT,
+  status: "SIGNED",
+  signedAt: "2026-03-02T16:20:00Z",
+  signedBy: { id: 1, name: "Dr. Avery Chen", email: "dr.a@carevoice.dev", specialty: "Family Medicine" },
+};

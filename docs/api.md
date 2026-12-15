@@ -98,7 +98,7 @@ utterance is `{ index, speaker, start, end, text }`, `speaker` is `DOCTOR` or
 | `GET` | `/api/recordings/{id}/audio` | The stored audio with its original content type. Range requests are supported. |
 | `POST` | `/api/recordings/{id}/retry` | Re-runs transcription of a `FAILED` recording. `202`; `409` for any other status. |
 | `GET` | `/api/transcripts/{id}` | The transcript. |
-| `POST` | `/api/transcripts/{id}/swap-speakers` | Flips `DOCTOR` and `PATIENT` on every utterance. Returns the transcript. |
+| `POST` | `/api/transcripts/{id}/swap-speakers` | Flips `DOCTOR` and `PATIENT` on every utterance. Returns the transcript. `409` once any report of the visit is signed, because signed reports cite these utterances. |
 | `GET` | `/api/patients/{id}/transcripts/search?q=` | Case-insensitive text search over the patient's transcripts. Hits are `{ transcriptId, encounterId, encounterStartedAt, utteranceIndex, speaker, snippet }`, newest encounter first; `snippet` is the matching utterance trimmed to 60 characters either side of the match. A blank `q` returns `[]`. |
 
 Without `DEEPGRAM_API_KEY` the API runs in demo mode: the audio is ignored and

@@ -1,4 +1,5 @@
 import { screen } from "@testing-library/react";
+import type { RouteObject } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { json, mockFetch, problem } from "@/test/http";
 import { DOCTOR, renderRoutes, signIn } from "@/test/render";
@@ -65,5 +66,18 @@ describe("routes", () => {
     expect(await screen.findByRole("heading", { name: "Sign in" })).toBeInTheDocument();
     expect(router.state.location.pathname).toBe("/login");
     expect(localStorage.getItem("carevoice.token")).toBeNull();
+  });
+
+  it("gives every lazily loaded screen an error page, so a stale chunk can be reloaded", () => {
+    const lazy: RouteObject[] = [];
+    const walk = (list: RouteObject[]) =>
+      list.forEach((route) => {
+        if (route.lazy) lazy.push(route);
+        if (route.children) walk(route.children);
+      });
+    walk(routes);
+
+    expect(lazy.map((route) => route.path)).toEqual(["/reports/:id", "/templates"]);
+    for (const route of lazy) expect(route.errorElement).toBeTruthy();
   });
 });

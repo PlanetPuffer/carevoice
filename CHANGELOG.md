@@ -33,8 +33,12 @@ All notable changes to this project are documented here. The format follows
 - Web: visit page. Record in the browser (pause, resume, live level) or upload an audio file, with upload progress; the page follows transcription until it finishes and offers a retry when it fails. Leaving the page with a recording that has not been uploaded asks first.
 - Web: transcripts shown as a doctor and patient conversation with timestamps. Clicking a line plays the recording from there, arrow keys move between lines, text can be found within the transcript, speakers can be swapped, and each line has a linkable `#u-<transcriptId>-<index>` anchor.
 - Web: generate a report for a visit from a built-in or uploaded template, and see the visit's reports with their draft or signed status.
+- Web: report editor. Sections sit beside the transcript; selecting a section highlights and scrolls to the exact lines it cites, and each source can be stepped through or opened from the report. Fields can be edited (with a prompt before leaving unsaved changes) or regenerated, and regenerating the whole report waits until open edits are saved or cancelled; and fields that were edited, not mentioned in the visit or have no cited source are marked. Signing asks the doctor to confirm the review, after which the report is read-only with a banner naming who signed it and when. Reports export to PDF or Word under the server's filename, and a history panel lists every change. On tablets the transcript opens in a side panel.
+- Web: template library with the built-in and the doctor's own templates, each showing its fields. Templates can be uploaded from a Word, PDF or text file and reviewed before saving (rename, reorder, add or remove fields), started from scratch, copied, edited and deleted. Built-in templates are read-only.
+- Web: if a screen's code cannot load after an update, the page says CareVoice was updated and offers a reload.
 
 ### Changed
+- API: `POST /api/transcripts/{id}/swap-speakers` returns `409` once any report of the visit is signed, so the evidence a signed report cites cannot be relabelled. The web app hides "Swap speakers" on those visits.
 - Docker Compose: the API is no longer published to the host; reach it through the web service at `/api`.
 - API: `recordingCount` on encounters and the dashboard is now real, and the encounter `recordings` and `transcripts` lists are filled.
 - API: the dashboard draft and signed counts, the patient `draftReportCount`, the encounter report counts and the encounter `reports` list now reflect real reports.

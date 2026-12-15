@@ -111,6 +111,27 @@ export async function apiBlob(path: string, init: ApiInit = {}): Promise<Blob> {
   return response.blob();
 }
 
+/** Reads the name a server gave an attachment, preferring the RFC 5987 `filename*` form. */
+export function attachmentFilename(contentDisposition: string | null) {
+  if (!contentDisposition) return null;
+  const encoded = /filename\*\s*=\s*[^']*'[^']*'([^;]+)/i.exec(contentDisposition);
+  if (encoded) {
+    try {
+      return decodeURIComponent(encoded[1].trim());
+    } catch {
+      // Fall through to the plain filename.
+    }
+  }
+  const plain = /filename\s*=\s*("([^"]*)"|[^;]+)/i.exec(contentDisposition);
+  return plain ? (plain[2] ?? plain[1]).trim() : null;
+}
+
+/** Downloads an authenticated file attachment along with the filename the server chose. */
+export async function apiFile(path: string, init: ApiInit = {}): Promise<{ blob: Blob; filename: string | null }> {
+  const response = await request(path, init, "*/*");
+  return { blob: await response.blob(), filename: attachmentFilename(response.headers.get("Content-Disposition")) };
+}
+
 type UploadOptions = {
   /** Called with the fraction sent so far, from 0 to 1. */
   onProgress?: (fraction: number) => void;

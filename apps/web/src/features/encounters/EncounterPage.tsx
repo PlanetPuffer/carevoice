@@ -21,7 +21,7 @@ import { clock, relativeDay, timeOfDay } from "@/lib/format";
 import type { EncounterDetail, EvidenceRef } from "@/lib/types";
 import { useDocumentTitle } from "@/lib/useDocumentTitle";
 import { EncounterReports } from "./EncounterReports";
-import { useEncounter } from "./useEncounter";
+import { transcriptsLocked, useEncounter } from "./useEncounter";
 
 export function EncounterPage() {
   const id = Number(useParams().id);
@@ -103,6 +103,7 @@ function Transcripts({ encounter }: { encounter: EncounterDetail }) {
   const [term, setTerm] = useState("");
   const [matchIndex, setMatchIndex] = useState(0);
   const { recordings, transcripts } = encounter;
+  const frozen = transcriptsLocked(encounter);
   const processing = recordings.filter((r) => r.status === "PROCESSING").length;
 
   useRevealUtterance(linked, transcripts.length > 0);
@@ -205,6 +206,7 @@ function Transcripts({ encounter }: { encounter: EncounterDetail }) {
                 searchTerm={needle}
                 highlighted={current ? [current] : linked ? [linked] : []}
                 current={current}
+                readOnly={frozen}
               />
             );
           })}

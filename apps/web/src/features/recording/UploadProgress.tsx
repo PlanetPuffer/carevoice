@@ -1,10 +1,17 @@
-export function UploadProgress({ progress, className }: { progress: number; className?: string }) {
+type UploadProgressProps = {
+  progress: number;
+  /** Shown once every byte is sent and the server is working on it. */
+  sentLabel?: string;
+  className?: string;
+};
+
+export function UploadProgress({ progress, sentLabel = "Saving…", className }: UploadProgressProps) {
   const percent = Math.round(progress * 100);
   const sent = percent >= 100;
   return (
     <div className={className}>
       <div className="flex items-center justify-between text-[13px]">
-        <span className="font-medium text-ink">{sent ? "Saving…" : "Uploading…"}</span>
+        <span className="font-medium text-ink">{sent ? sentLabel : "Uploading…"}</span>
         <span className="tabular text-muted">{percent}%</span>
       </div>
       <div
