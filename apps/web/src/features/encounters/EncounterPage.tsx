@@ -14,9 +14,11 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { AudioUpload } from "@/features/recording/AudioUpload";
 import { Recorder } from "@/features/recording/Recorder";
 import { RecordingList } from "@/features/recording/RecordingList";
+import { SampleVisits } from "@/features/recording/SampleVisits";
 import { TranscriptView } from "@/features/transcripts/TranscriptView";
 import { parseUtteranceAnchor, revealUtterance, useRevealUtterance } from "@/features/transcripts/utteranceAnchor";
 import { ApiError } from "@/lib/api";
+import { capabilities } from "@/lib/capabilities";
 import { clock, relativeDay, timeOfDay } from "@/lib/format";
 import type { EncounterDetail, EvidenceRef } from "@/lib/types";
 import { useDocumentTitle } from "@/lib/useDocumentTitle";
@@ -70,7 +72,7 @@ export function EncounterPage() {
               or
               <span aria-hidden="true" className="h-px flex-1 bg-border" />
             </div>
-            <AudioUpload encounterId={data.id} />
+            {capabilities.transcription ? <AudioUpload encounterId={data.id} /> : <SampleVisits encounterId={data.id} />}
           </Card>
 
           <div className="grid grid-cols-1 gap-6">

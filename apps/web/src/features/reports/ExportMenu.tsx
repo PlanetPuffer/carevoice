@@ -3,6 +3,7 @@ import { ChevronDown, Download, FileText, FileType2, Loader2 } from "lucide-reac
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { apiFile, ApiError } from "@/lib/api";
+import { capabilities, unavailable } from "@/lib/capabilities";
 import { auditKey } from "./useReport";
 
 type Format = "pdf" | "docx";
@@ -28,6 +29,15 @@ export function ExportMenu({ reportId }: { reportId: number }) {
     },
     onSettled: () => queryClient.invalidateQueries({ queryKey: auditKey(reportId) }),
   });
+
+  if (!capabilities.export) {
+    return (
+      <Button variant="secondary" {...unavailable}>
+        <Download aria-hidden="true" />
+        Export
+      </Button>
+    );
+  }
 
   return (
     <div className="relative">

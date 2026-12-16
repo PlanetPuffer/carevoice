@@ -1,0 +1,891 @@
+[
+  {
+    "doctorId": 1,
+    "dashboard": {
+      "patientCount": 4,
+      "draftCount": 2,
+      "signedThisWeek": 1,
+      "recentEncounters": [
+        {
+          "id": 5,
+          "reason": "Tiredness, sleep and blood pressure",
+          "startedAt": "2025-12-31T11:29:00.000Z",
+          "recordingCount": 1,
+          "reportCount": 1,
+          "signedReportCount": 1,
+          "patientId": 3,
+          "patientName": "Lena Fischer"
+        },
+        {
+          "id": 2,
+          "reason": "Cough and wheezing for two weeks",
+          "startedAt": "2025-12-30T11:29:00.000Z",
+          "recordingCount": 1,
+          "reportCount": 1,
+          "signedReportCount": 0,
+          "patientId": 1,
+          "patientName": "Maria Santos"
+        },
+        {
+          "id": 4,
+          "reason": "Tiredness and poor sleep",
+          "startedAt": "2025-12-27T11:29:00.000Z",
+          "recordingCount": 1,
+          "reportCount": 1,
+          "signedReportCount": 0,
+          "patientId": 3,
+          "patientName": "Lena Fischer"
+        },
+        {
+          "id": 3,
+          "reason": "Blood pressure follow-up",
+          "startedAt": "2025-12-23T11:29:00.000Z",
+          "recordingCount": 0,
+          "reportCount": 0,
+          "signedReportCount": 0,
+          "patientId": 2,
+          "patientName": "Tom Okafor"
+        },
+        {
+          "id": 6,
+          "reason": "Diabetes review",
+          "startedAt": "2025-12-18T11:29:00.000Z",
+          "recordingCount": 0,
+          "reportCount": 0,
+          "signedReportCount": 0,
+          "patientId": 4,
+          "patientName": "Jonas Ruiz"
+        }
+      ],
+      "drafts": [
+        {
+          "id": 1,
+          "encounterId": 2,
+          "patientId": 1,
+          "patientName": "Maria Santos",
+          "templateName": "SOAP",
+          "status": "DRAFT",
+          "generatedAt": "2025-12-30T12:00:00.000Z",
+          "signedAt": null
+        },
+        {
+          "id": 2,
+          "encounterId": 4,
+          "patientId": 3,
+          "patientName": "Lena Fischer",
+          "templateName": "General note",
+          "status": "DRAFT",
+          "generatedAt": "2025-12-27T12:00:00.000Z",
+          "signedAt": null
+        }
+      ]
+    },
+    "patients": [
+      {
+        "id": 4,
+        "name": "Jonas Ruiz",
+        "dateOfBirth": "1959-08-08",
+        "sex": "MALE",
+        "healthNumber": "FM-120987",
+        "lastEncounterAt": "2025-12-18T11:29:00.000Z",
+        "encounterCount": 1,
+        "draftReportCount": 0
+      },
+      {
+        "id": 3,
+        "name": "Lena Fischer",
+        "dateOfBirth": "1996-02-27",
+        "sex": "FEMALE",
+        "healthNumber": "FM-771204",
+        "lastEncounterAt": "2025-12-31T11:29:00.000Z",
+        "encounterCount": 2,
+        "draftReportCount": 1
+      },
+      {
+        "id": 1,
+        "name": "Maria Santos",
+        "dateOfBirth": "1984-06-02",
+        "sex": "FEMALE",
+        "healthNumber": "FM-482913",
+        "lastEncounterAt": "2025-12-30T11:29:00.000Z",
+        "encounterCount": 2,
+        "draftReportCount": 1
+      },
+      {
+        "id": 2,
+        "name": "Tom Okafor",
+        "dateOfBirth": "1971-11-19",
+        "sex": "MALE",
+        "healthNumber": "FM-300155",
+        "lastEncounterAt": "2025-12-23T11:29:00.000Z",
+        "encounterCount": 1,
+        "draftReportCount": 0
+      }
+    ],
+    "reports": [
+      {
+        "id": 3,
+        "encounterId": 5,
+        "patientId": 3,
+        "patientName": "Lena Fischer",
+        "templateName": "General note",
+        "status": "SIGNED",
+        "generatedAt": "2025-12-31T12:00:00.000Z",
+        "signedAt": "2025-12-31T12:45:00.000Z"
+      },
+      {
+        "id": 1,
+        "encounterId": 2,
+        "patientId": 1,
+        "patientName": "Maria Santos",
+        "templateName": "SOAP",
+        "status": "DRAFT",
+        "generatedAt": "2025-12-30T12:00:00.000Z",
+        "signedAt": null
+      },
+      {
+        "id": 2,
+        "encounterId": 4,
+        "patientId": 3,
+        "patientName": "Lena Fischer",
+        "templateName": "General note",
+        "status": "DRAFT",
+        "generatedAt": "2025-12-27T12:00:00.000Z",
+        "signedAt": null
+      }
+    ],
+    "drafts": [
+      {
+        "id": 1,
+        "encounterId": 2,
+        "patientId": 1,
+        "patientName": "Maria Santos",
+        "templateName": "SOAP",
+        "status": "DRAFT",
+        "generatedAt": "2025-12-30T12:00:00.000Z",
+        "signedAt": null
+      },
+      {
+        "id": 2,
+        "encounterId": 4,
+        "patientId": 3,
+        "patientName": "Lena Fischer",
+        "templateName": "General note",
+        "status": "DRAFT",
+        "generatedAt": "2025-12-27T12:00:00.000Z",
+        "signedAt": null
+      }
+    ],
+    "searches": {
+      "1": {
+        "pain": [
+          {
+            "transcriptId": 1,
+            "encounterId": 2,
+            "encounterStartedAt": "2025-12-30T11:29:00.000Z",
+            "utteranceIndex": 8,
+            "speaker": "DOCTOR",
+            "snippet": "Any chest pain when you cough or take a deep breath?"
+          },
+          {
+            "transcriptId": 1,
+            "encounterId": 2,
+            "encounterStartedAt": "2025-12-30T11:29:00.000Z",
+            "utteranceIndex": 9,
+            "speaker": "PATIENT",
+            "snippet": "A little tightness, but no sharp pain."
+          }
+        ],
+        "sleep": [
+          {
+            "transcriptId": 1,
+            "encounterId": 2,
+            "encounterStartedAt": "2025-12-30T11:29:00.000Z",
+            "utteranceIndex": 17,
+            "speaker": "PATIENT",
+            "snippet": "unter cough syrup and honey with lemon. It helps a bit with sleeping."
+          }
+        ],
+        "breath": [
+          {
+            "transcriptId": 1,
+            "encounterId": 2,
+            "encounterStartedAt": "2025-12-30T11:29:00.000Z",
+            "utteranceIndex": 6,
+            "speaker": "DOCTOR",
+            "snippet": "Have you noticed any shortness of breath or wheezing?"
+          },
+          {
+            "transcriptId": 1,
+            "encounterId": 2,
+            "encounterStartedAt": "2025-12-30T11:29:00.000Z",
+            "utteranceIndex": 7,
+            "speaker": "PATIENT",
+            "snippet": " winded much faster than usual, and I hear a whistle when I breathe out."
+          },
+          {
+            "transcriptId": 1,
+            "encounterId": 2,
+            "encounterStartedAt": "2025-12-30T11:29:00.000Z",
+            "utteranceIndex": 8,
+            "speaker": "DOCTOR",
+            "snippet": "Any chest pain when you cough or take a deep breath?"
+          },
+          {
+            "transcriptId": 1,
+            "encounterId": 2,
+            "encounterStartedAt": "2025-12-30T11:29:00.000Z",
+            "utteranceIndex": 20,
+            "speaker": "DOCTOR",
+            "snippet": "Okay, let me listen to your chest. Take a few slow, deep breaths for me."
+          },
+          {
+            "transcriptId": 1,
+            "encounterId": 2,
+            "encounterStartedAt": "2025-12-30T11:29:00.000Z",
+            "utteranceIndex": 28,
+            "speaker": "DOCTOR",
+            "snippet": "If your fever returns, your breathing gets harder, or you feel worse, go to the emergency depa"
+          }
+        ]
+      },
+      "3": {
+        "pain": [],
+        "sleep": [
+          {
+            "transcriptId": 3,
+            "encounterId": 5,
+            "encounterStartedAt": "2025-12-31T11:29:00.000Z",
+            "utteranceIndex": 2,
+            "speaker": "DOCTOR",
+            "snippet": "ay. Run down how? Is it more tiredness, or are you actually sleeping badly?"
+          },
+          {
+            "transcriptId": 3,
+            "encounterId": 5,
+            "encounterStartedAt": "2025-12-31T11:29:00.000Z",
+            "utteranceIndex": 3,
+            "speaker": "PATIENT",
+            "snippet": "Both, really. I fall asleep fine but I wake up around three and can't get back to sleep"
+          },
+          {
+            "transcriptId": 2,
+            "encounterId": 4,
+            "encounterStartedAt": "2025-12-27T11:29:00.000Z",
+            "utteranceIndex": 2,
+            "speaker": "DOCTOR",
+            "snippet": "ay. Run down how? Is it more tiredness, or are you actually sleeping badly?"
+          },
+          {
+            "transcriptId": 2,
+            "encounterId": 4,
+            "encounterStartedAt": "2025-12-27T11:29:00.000Z",
+            "utteranceIndex": 3,
+            "speaker": "PATIENT",
+            "snippet": "Both, really. I fall asleep fine but I wake up around three and can't get back to sleep"
+          }
+        ],
+        "breath": []
+      }
+    }
+  },
+  {
+    "doctorId": 2,
+    "dashboard": {
+      "patientCount": 3,
+      "draftCount": 2,
+      "signedThisWeek": 1,
+      "recentEncounters": [
+        {
+          "id": 11,
+          "reason": "Tiredness and poor sleep",
+          "startedAt": "2025-12-31T11:29:00.000Z",
+          "recordingCount": 1,
+          "reportCount": 1,
+          "signedReportCount": 0,
+          "patientId": 7,
+          "patientName": "Priya Nair"
+        },
+        {
+          "id": 7,
+          "reason": "General check-up, feeling run down",
+          "startedAt": "2025-12-29T11:29:00.000Z",
+          "recordingCount": 1,
+          "reportCount": 1,
+          "signedReportCount": 0,
+          "patientId": 5,
+          "patientName": "Harriet Lowe"
+        },
+        {
+          "id": 9,
+          "reason": "Cough and breathlessness on stairs",
+          "startedAt": "2025-12-28T11:29:00.000Z",
+          "recordingCount": 1,
+          "reportCount": 1,
+          "signedReportCount": 1,
+          "patientId": 6,
+          "patientName": "Daniel Park"
+        },
+        {
+          "id": 10,
+          "reason": "Thyroid panel results",
+          "startedAt": "2025-12-24T11:29:00.000Z",
+          "recordingCount": 0,
+          "reportCount": 0,
+          "signedReportCount": 0,
+          "patientId": 7,
+          "patientName": "Priya Nair"
+        },
+        {
+          "id": 8,
+          "reason": "Medication review",
+          "startedAt": "2025-12-20T11:29:00.000Z",
+          "recordingCount": 0,
+          "reportCount": 0,
+          "signedReportCount": 0,
+          "patientId": 5,
+          "patientName": "Harriet Lowe"
+        }
+      ],
+      "drafts": [
+        {
+          "id": 6,
+          "encounterId": 11,
+          "patientId": 7,
+          "patientName": "Priya Nair",
+          "templateName": "Patient after-visit summary",
+          "status": "DRAFT",
+          "generatedAt": "2025-12-31T12:00:00.000Z",
+          "signedAt": null
+        },
+        {
+          "id": 4,
+          "encounterId": 7,
+          "patientId": 5,
+          "patientName": "Harriet Lowe",
+          "templateName": "General note",
+          "status": "DRAFT",
+          "generatedAt": "2025-12-29T12:00:00.000Z",
+          "signedAt": null
+        }
+      ]
+    },
+    "patients": [
+      {
+        "id": 6,
+        "name": "Daniel Park",
+        "dateOfBirth": "1990-12-05",
+        "sex": "MALE",
+        "healthNumber": "IM-664310",
+        "lastEncounterAt": "2025-12-28T11:29:00.000Z",
+        "encounterCount": 1,
+        "draftReportCount": 0
+      },
+      {
+        "id": 5,
+        "name": "Harriet Lowe",
+        "dateOfBirth": "1948-03-30",
+        "sex": "FEMALE",
+        "healthNumber": "IM-558201",
+        "lastEncounterAt": "2025-12-29T11:29:00.000Z",
+        "encounterCount": 2,
+        "draftReportCount": 1
+      },
+      {
+        "id": 7,
+        "name": "Priya Nair",
+        "dateOfBirth": "1977-07-14",
+        "sex": "FEMALE",
+        "healthNumber": "IM-209846",
+        "lastEncounterAt": "2025-12-31T11:29:00.000Z",
+        "encounterCount": 3,
+        "draftReportCount": 1
+      }
+    ],
+    "reports": [
+      {
+        "id": 6,
+        "encounterId": 11,
+        "patientId": 7,
+        "patientName": "Priya Nair",
+        "templateName": "Patient after-visit summary",
+        "status": "DRAFT",
+        "generatedAt": "2025-12-31T12:00:00.000Z",
+        "signedAt": null
+      },
+      {
+        "id": 4,
+        "encounterId": 7,
+        "patientId": 5,
+        "patientName": "Harriet Lowe",
+        "templateName": "General note",
+        "status": "DRAFT",
+        "generatedAt": "2025-12-29T12:00:00.000Z",
+        "signedAt": null
+      },
+      {
+        "id": 5,
+        "encounterId": 9,
+        "patientId": 6,
+        "patientName": "Daniel Park",
+        "templateName": "SOAP",
+        "status": "SIGNED",
+        "generatedAt": "2025-12-28T12:00:00.000Z",
+        "signedAt": "2025-12-28T12:45:00.000Z"
+      }
+    ],
+    "drafts": [
+      {
+        "id": 6,
+        "encounterId": 11,
+        "patientId": 7,
+        "patientName": "Priya Nair",
+        "templateName": "Patient after-visit summary",
+        "status": "DRAFT",
+        "generatedAt": "2025-12-31T12:00:00.000Z",
+        "signedAt": null
+      },
+      {
+        "id": 4,
+        "encounterId": 7,
+        "patientId": 5,
+        "patientName": "Harriet Lowe",
+        "templateName": "General note",
+        "status": "DRAFT",
+        "generatedAt": "2025-12-29T12:00:00.000Z",
+        "signedAt": null
+      }
+    ],
+    "searches": {
+      "5": {
+        "pain": [],
+        "sleep": [
+          {
+            "transcriptId": 4,
+            "encounterId": 7,
+            "encounterStartedAt": "2025-12-29T11:29:00.000Z",
+            "utteranceIndex": 2,
+            "speaker": "DOCTOR",
+            "snippet": "ay. Run down how? Is it more tiredness, or are you actually sleeping badly?"
+          },
+          {
+            "transcriptId": 4,
+            "encounterId": 7,
+            "encounterStartedAt": "2025-12-29T11:29:00.000Z",
+            "utteranceIndex": 3,
+            "speaker": "PATIENT",
+            "snippet": "Both, really. I fall asleep fine but I wake up around three and can't get back to sleep"
+          }
+        ],
+        "breath": []
+      },
+      "6": {
+        "pain": [
+          {
+            "transcriptId": 5,
+            "encounterId": 9,
+            "encounterStartedAt": "2025-12-28T11:29:00.000Z",
+            "utteranceIndex": 8,
+            "speaker": "DOCTOR",
+            "snippet": "Any chest pain when you cough or take a deep breath?"
+          },
+          {
+            "transcriptId": 5,
+            "encounterId": 9,
+            "encounterStartedAt": "2025-12-28T11:29:00.000Z",
+            "utteranceIndex": 9,
+            "speaker": "PATIENT",
+            "snippet": "A little tightness, but no sharp pain."
+          }
+        ],
+        "sleep": [
+          {
+            "transcriptId": 5,
+            "encounterId": 9,
+            "encounterStartedAt": "2025-12-28T11:29:00.000Z",
+            "utteranceIndex": 17,
+            "speaker": "PATIENT",
+            "snippet": "unter cough syrup and honey with lemon. It helps a bit with sleeping."
+          }
+        ],
+        "breath": [
+          {
+            "transcriptId": 5,
+            "encounterId": 9,
+            "encounterStartedAt": "2025-12-28T11:29:00.000Z",
+            "utteranceIndex": 6,
+            "speaker": "DOCTOR",
+            "snippet": "Have you noticed any shortness of breath or wheezing?"
+          },
+          {
+            "transcriptId": 5,
+            "encounterId": 9,
+            "encounterStartedAt": "2025-12-28T11:29:00.000Z",
+            "utteranceIndex": 7,
+            "speaker": "PATIENT",
+            "snippet": " winded much faster than usual, and I hear a whistle when I breathe out."
+          },
+          {
+            "transcriptId": 5,
+            "encounterId": 9,
+            "encounterStartedAt": "2025-12-28T11:29:00.000Z",
+            "utteranceIndex": 8,
+            "speaker": "DOCTOR",
+            "snippet": "Any chest pain when you cough or take a deep breath?"
+          },
+          {
+            "transcriptId": 5,
+            "encounterId": 9,
+            "encounterStartedAt": "2025-12-28T11:29:00.000Z",
+            "utteranceIndex": 20,
+            "speaker": "DOCTOR",
+            "snippet": "Okay, let me listen to your chest. Take a few slow, deep breaths for me."
+          },
+          {
+            "transcriptId": 5,
+            "encounterId": 9,
+            "encounterStartedAt": "2025-12-28T11:29:00.000Z",
+            "utteranceIndex": 28,
+            "speaker": "DOCTOR",
+            "snippet": "If your fever returns, your breathing gets harder, or you feel worse, go to the emergency depa"
+          }
+        ]
+      },
+      "7": {
+        "pain": [],
+        "sleep": [
+          {
+            "transcriptId": 6,
+            "encounterId": 11,
+            "encounterStartedAt": "2025-12-31T11:29:00.000Z",
+            "utteranceIndex": 2,
+            "speaker": "DOCTOR",
+            "snippet": "ay. Run down how? Is it more tiredness, or are you actually sleeping badly?"
+          },
+          {
+            "transcriptId": 6,
+            "encounterId": 11,
+            "encounterStartedAt": "2025-12-31T11:29:00.000Z",
+            "utteranceIndex": 3,
+            "speaker": "PATIENT",
+            "snippet": "Both, really. I fall asleep fine but I wake up around three and can't get back to sleep"
+          }
+        ],
+        "breath": []
+      }
+    }
+  },
+  {
+    "doctorId": 3,
+    "dashboard": {
+      "patientCount": 3,
+      "draftCount": 2,
+      "signedThisWeek": 1,
+      "recentEncounters": [
+        {
+          "id": 13,
+          "reason": "Chest pain radiating to left arm",
+          "startedAt": "2026-01-01T11:29:00.000Z",
+          "recordingCount": 1,
+          "reportCount": 1,
+          "signedReportCount": 0,
+          "patientId": 8,
+          "patientName": "Robert Hale"
+        },
+        {
+          "id": 14,
+          "reason": "Admission head-to-toe assessment",
+          "startedAt": "2025-12-31T11:29:00.000Z",
+          "recordingCount": 1,
+          "reportCount": 1,
+          "signedReportCount": 0,
+          "patientId": 8,
+          "patientName": "Robert Hale"
+        },
+        {
+          "id": 17,
+          "reason": "Palpitations and dizziness",
+          "startedAt": "2025-12-30T11:29:00.000Z",
+          "recordingCount": 0,
+          "reportCount": 0,
+          "signedReportCount": 0,
+          "patientId": 10,
+          "patientName": "Grant Whitaker"
+        },
+        {
+          "id": 15,
+          "reason": "Cough and wheezing after a cold",
+          "startedAt": "2025-12-26T11:29:00.000Z",
+          "recordingCount": 1,
+          "reportCount": 1,
+          "signedReportCount": 1,
+          "patientId": 9,
+          "patientName": "Sofia Marin"
+        },
+        {
+          "id": 16,
+          "reason": "Ankle sprain",
+          "startedAt": "2025-12-02T11:29:00.000Z",
+          "recordingCount": 0,
+          "reportCount": 0,
+          "signedReportCount": 0,
+          "patientId": 9,
+          "patientName": "Sofia Marin"
+        }
+      ],
+      "drafts": [
+        {
+          "id": 7,
+          "encounterId": 13,
+          "patientId": 8,
+          "patientName": "Robert Hale",
+          "templateName": "SOAP",
+          "status": "DRAFT",
+          "generatedAt": "2026-01-01T12:00:00.000Z",
+          "signedAt": null
+        },
+        {
+          "id": 8,
+          "encounterId": 14,
+          "patientId": 8,
+          "patientName": "Robert Hale",
+          "templateName": "Head-to-Toe assessment",
+          "status": "DRAFT",
+          "generatedAt": "2025-12-31T12:00:00.000Z",
+          "signedAt": null
+        }
+      ]
+    },
+    "patients": [
+      {
+        "id": 10,
+        "name": "Grant Whitaker",
+        "dateOfBirth": "1955-05-17",
+        "sex": "MALE",
+        "healthNumber": "EM-338092",
+        "lastEncounterAt": "2025-12-30T11:29:00.000Z",
+        "encounterCount": 1,
+        "draftReportCount": 0
+      },
+      {
+        "id": 8,
+        "name": "Robert Hale",
+        "dateOfBirth": "1962-01-23",
+        "sex": "MALE",
+        "healthNumber": "EM-901377",
+        "lastEncounterAt": "2026-01-01T11:29:00.000Z",
+        "encounterCount": 2,
+        "draftReportCount": 2
+      },
+      {
+        "id": 9,
+        "name": "Sofia Marin",
+        "dateOfBirth": "2001-09-09",
+        "sex": "FEMALE",
+        "healthNumber": "EM-415520",
+        "lastEncounterAt": "2025-12-26T11:29:00.000Z",
+        "encounterCount": 2,
+        "draftReportCount": 0
+      }
+    ],
+    "reports": [
+      {
+        "id": 7,
+        "encounterId": 13,
+        "patientId": 8,
+        "patientName": "Robert Hale",
+        "templateName": "SOAP",
+        "status": "DRAFT",
+        "generatedAt": "2026-01-01T12:00:00.000Z",
+        "signedAt": null
+      },
+      {
+        "id": 8,
+        "encounterId": 14,
+        "patientId": 8,
+        "patientName": "Robert Hale",
+        "templateName": "Head-to-Toe assessment",
+        "status": "DRAFT",
+        "generatedAt": "2025-12-31T12:00:00.000Z",
+        "signedAt": null
+      },
+      {
+        "id": 9,
+        "encounterId": 15,
+        "patientId": 9,
+        "patientName": "Sofia Marin",
+        "templateName": "Patient after-visit summary",
+        "status": "SIGNED",
+        "generatedAt": "2025-12-26T12:00:00.000Z",
+        "signedAt": "2025-12-26T12:45:00.000Z"
+      }
+    ],
+    "drafts": [
+      {
+        "id": 7,
+        "encounterId": 13,
+        "patientId": 8,
+        "patientName": "Robert Hale",
+        "templateName": "SOAP",
+        "status": "DRAFT",
+        "generatedAt": "2026-01-01T12:00:00.000Z",
+        "signedAt": null
+      },
+      {
+        "id": 8,
+        "encounterId": 14,
+        "patientId": 8,
+        "patientName": "Robert Hale",
+        "templateName": "Head-to-Toe assessment",
+        "status": "DRAFT",
+        "generatedAt": "2025-12-31T12:00:00.000Z",
+        "signedAt": null
+      }
+    ],
+    "searches": {
+      "8": {
+        "pain": [
+          {
+            "transcriptId": 7,
+            "encounterId": 13,
+            "encounterStartedAt": "2026-01-01T11:29:00.000Z",
+            "utteranceIndex": 10,
+            "speaker": "DOCTOR",
+            "snippet": "Have you ever had chest pain like this before?"
+          },
+          {
+            "transcriptId": 7,
+            "encounterId": 13,
+            "encounterStartedAt": "2026-01-01T11:29:00.000Z",
+            "utteranceIndex": 24,
+            "speaker": "DOCTOR",
+            "snippet": "I take chest pain with these features seriously, so we'll be careful. I'm giv"
+          },
+          {
+            "transcriptId": 8,
+            "encounterId": 14,
+            "encounterStartedAt": "2025-12-31T11:29:00.000Z",
+            "utteranceIndex": 4,
+            "speaker": "DOCTOR",
+            "snippet": "Perfect, alert and oriented. How is your level of pain right now, from zero to ten?"
+          },
+          {
+            "transcriptId": 8,
+            "encounterId": 14,
+            "encounterStartedAt": "2025-12-31T11:29:00.000Z",
+            "utteranceIndex": 25,
+            "speaker": "PATIENT",
+            "snippet": "Be careful, that's where the pain is."
+          }
+        ],
+        "sleep": [],
+        "breath": [
+          {
+            "transcriptId": 7,
+            "encounterId": 13,
+            "encounterStartedAt": "2026-01-01T11:29:00.000Z",
+            "utteranceIndex": 8,
+            "speaker": "DOCTOR",
+            "snippet": "Any shortness of breath, sweating, nausea, or lightheadedness with it?"
+          },
+          {
+            "transcriptId": 7,
+            "encounterId": 13,
+            "encounterStartedAt": "2026-01-01T11:29:00.000Z",
+            "utteranceIndex": 9,
+            "speaker": "PATIENT",
+            "snippet": "Yes, I was sweaty and a bit short of breath the first time."
+          },
+          {
+            "transcriptId": 8,
+            "encounterId": 14,
+            "encounterStartedAt": "2025-12-31T11:29:00.000Z",
+            "utteranceIndex": 12,
+            "speaker": "DOCTOR",
+            "snippet": "for telling me. I'll note that. Next, your lungs. Take deep breaths in and out for me."
+          },
+          {
+            "transcriptId": 8,
+            "encounterId": 14,
+            "encounterStartedAt": "2025-12-31T11:29:00.000Z",
+            "utteranceIndex": 14,
+            "speaker": "DOCTOR",
+            "snippet": "Breath sounds are clear in all lobes, no wheezing. Respiratory rat"
+          }
+        ]
+      },
+      "9": {
+        "pain": [
+          {
+            "transcriptId": 9,
+            "encounterId": 15,
+            "encounterStartedAt": "2025-12-26T11:29:00.000Z",
+            "utteranceIndex": 8,
+            "speaker": "DOCTOR",
+            "snippet": "Any chest pain when you cough or take a deep breath?"
+          },
+          {
+            "transcriptId": 9,
+            "encounterId": 15,
+            "encounterStartedAt": "2025-12-26T11:29:00.000Z",
+            "utteranceIndex": 9,
+            "speaker": "PATIENT",
+            "snippet": "A little tightness, but no sharp pain."
+          }
+        ],
+        "sleep": [
+          {
+            "transcriptId": 9,
+            "encounterId": 15,
+            "encounterStartedAt": "2025-12-26T11:29:00.000Z",
+            "utteranceIndex": 17,
+            "speaker": "PATIENT",
+            "snippet": "unter cough syrup and honey with lemon. It helps a bit with sleeping."
+          }
+        ],
+        "breath": [
+          {
+            "transcriptId": 9,
+            "encounterId": 15,
+            "encounterStartedAt": "2025-12-26T11:29:00.000Z",
+            "utteranceIndex": 6,
+            "speaker": "DOCTOR",
+            "snippet": "Have you noticed any shortness of breath or wheezing?"
+          },
+          {
+            "transcriptId": 9,
+            "encounterId": 15,
+            "encounterStartedAt": "2025-12-26T11:29:00.000Z",
+            "utteranceIndex": 7,
+            "speaker": "PATIENT",
+            "snippet": " winded much faster than usual, and I hear a whistle when I breathe out."
+          },
+          {
+            "transcriptId": 9,
+            "encounterId": 15,
+            "encounterStartedAt": "2025-12-26T11:29:00.000Z",
+            "utteranceIndex": 8,
+            "speaker": "DOCTOR",
+            "snippet": "Any chest pain when you cough or take a deep breath?"
+          },
+          {
+            "transcriptId": 9,
+            "encounterId": 15,
+            "encounterStartedAt": "2025-12-26T11:29:00.000Z",
+            "utteranceIndex": 20,
+            "speaker": "DOCTOR",
+            "snippet": "Okay, let me listen to your chest. Take a few slow, deep breaths for me."
+          },
+          {
+            "transcriptId": 9,
+            "encounterId": 15,
+            "encounterStartedAt": "2025-12-26T11:29:00.000Z",
+            "utteranceIndex": 28,
+            "speaker": "DOCTOR",
+            "snippet": "If your fever returns, your breathing gets harder, or you feel worse, go to the emergency depa"
+          }
+        ]
+      }
+    }
+  }
+]
