@@ -7,7 +7,10 @@ All notable changes to this project are documented here. The format follows
 ## [Unreleased]
 
 ### Added
-- Live preview on GitHub Pages: the web app runs in the browser on sample data exported from the demo seed, with sign-in as the demo doctors, sample visits in place of recording, and changes kept until the tab closes. Recording, audio upload, template import and export are marked as available in the full app.
+- Live preview on GitHub Pages: the web app runs in the browser on sample data exported from the demo seed, with sign-in as the demo doctors, sample visits in place of recording, and changes and sign-in kept only until the tab closes. Notes are labelled as pre-written sample output. Recording, audio upload, template import and export are marked as available in the full app.
+
+### Fixed
+- The dashboard no longer scrolls sideways on narrow phone screens when a visit reason is long.
 
 ## [1.0.0] - 2026-12-15
 

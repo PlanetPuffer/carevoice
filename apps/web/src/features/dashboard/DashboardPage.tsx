@@ -60,7 +60,7 @@ export function DashboardPage() {
             <Stat icon={FileCheck2} label="Signed this week" value={data?.signedThisWeek} note="in the last 7 days" />
           </section>
 
-          <div className="mt-6 grid gap-6 lg:grid-cols-2 lg:items-start">
+          <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2 lg:items-start">
             <Card>
               <CardHeader>
                 <CardTitle>Drafts awaiting sign-off</CardTitle>
