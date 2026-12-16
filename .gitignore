@@ -12,6 +12,7 @@
 # Build output
 node_modules/
 dist/
+dist-pages/
 target/
 coverage/
 playwright-report/

@@ -53,7 +53,7 @@ function TranscriptVignette() {
 
 export function AuthLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="flex min-h-screen bg-card">
+    <div className="flex flex-1 bg-card">
       <aside className="relative hidden w-[46%] max-w-[640px] overflow-hidden bg-ink text-white lg:flex lg:flex-col">
         <div
           aria-hidden="true"

@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/dialog";
 import { ApiError } from "@/lib/api";
 import { clock } from "@/lib/format";
+import { capabilities } from "@/lib/runtime";
 import { cn } from "@/lib/utils";
 import { extensionFor } from "./audioFiles";
 import { UploadProgress } from "./UploadProgress";
@@ -25,6 +26,7 @@ export function Recorder({ encounterId }: { encounterId: number }) {
   const upload = useUploadRecording(encounterId);
   const [take, setTake] = useState<Blob | null>(null);
   const [confirmDiscard, setConfirmDiscard] = useState(false);
+  const [noMicrophone, setNoMicrophone] = useState(false);
   const [levels, setLevels] = useState<number[]>(() => Array(BARS).fill(0));
   const { state, level, elapsedSec } = recorder;
   const live = state === "recording" || state === "paused";
@@ -51,6 +53,10 @@ export function Recorder({ encounterId }: { encounterId: number }) {
   }
 
   async function start() {
+    if (!capabilities.transcription) {
+      setNoMicrophone(true);
+      return;
+    }
     upload.reset();
     setLevels(Array(BARS).fill(0));
     await recorder.start();
@@ -119,6 +125,12 @@ export function Recorder({ encounterId }: { encounterId: number }) {
           </button>
           <p className="mt-4 text-sm font-medium text-ink">Start recording</p>
           <p className="mt-1 max-w-[16rem] text-[13px] text-muted">Ask for the patient&rsquo;s consent first. Audio stays with this visit.</p>
+          {noMicrophone && (
+            <p role="status" className="mt-4 rounded-md bg-primary-soft px-3 py-2.5 text-left text-sm text-ink">
+              This preview runs on sample visits, so it does not record. The full app records the visit and transcribes
+              it.
+            </p>
+          )}
           {recorder.error && (
             <p role="alert" className="mt-4 rounded-md bg-warn-soft px-3 py-2.5 text-left text-sm text-warn-ink">
               {recorder.error}

@@ -103,3 +103,38 @@ with real citations into the transcript; other transcripts fall back to a
 keyword matcher. Template import uses a heading heuristic. When
 `CAREVOICE_SEED_DEMO=true` the API seeds three doctors with fictional patients,
 visits, recordings and a mix of draft and signed reports.
+
+## GitHub Pages preview
+
+`npm run build:pages` builds the web app in the `pages` Vite mode. The mode is
+decided in one module, `src/lib/runtime.ts`, and the preview differs from the
+full app in these ways:
+
+- **Backend.** The API client sends every request through one transport
+  (`src/lib/transport.ts`). In the preview it answers from an in-browser backend
+  in `src/preview` instead of the network. That backend keeps the API's
+  endpoints, status codes, problem responses, per-doctor scoping and 12-hour
+  sessions, and waits a few hundred milliseconds per call. Other builds never
+  load it.
+- **Storage.** The sign-in token and the preview's data go to `sessionStorage`,
+  so closing the tab resets everything. The full app keeps the token in
+  `localStorage`.
+- **Capabilities.** Flags in `runtime.ts` turn off what needs the server:
+  recording, audio upload, template import and export. Those controls stay
+  visible, marked "Available in the full app", and the backend answers 501 if
+  they are called. The recorder says it does not record, and "Use a sample
+  visit" takes the place of audio upload.
+- **Notes.** Reports are filled from notes written in advance for the sample
+  visits, for the built-in templates only. Visit and report pages say so, and
+  regenerating returns the same text.
+- **Base path and banner.** The app is served from `/carevoice/`, with a
+  `404.html` copy so deep links survive a reload, under a banner with a Reset
+  button and a link to the repository.
+
+The data comes from the API itself: `scripts/preview-fixtures/export.mjs`
+signs in to a demo-mode stack as each demo doctor and saves what the API
+returns, plus four sample visits, each the demo audio with the transcript and
+the notes the demo filler wrote for every built-in template. Timestamps are
+stored relative to a fixed anchor and moved to the present when the preview
+loads. CI regenerates the fixtures against a fresh stack and fails if they
+changed.

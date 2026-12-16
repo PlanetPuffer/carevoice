@@ -36,6 +36,11 @@
     font-feature-settings: "cv11", "ss01";
   }
 
+  /* A column, so anything above the app (the preview banner) takes its height from the app, not from the page. */
+  #root {
+    @apply flex min-h-dvh flex-col;
+  }
+
   :focus-visible {
     @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-surface;
   }

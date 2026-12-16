@@ -48,5 +48,6 @@ export const routes: RouteObject[] = [
 ];
 
 export function createRouter() {
-  return createBrowserRouter(routes);
+  // The app is served from a subpath on GitHub Pages; BASE_URL is "/" everywhere else.
+  return createBrowserRouter(routes, { basename: import.meta.env.BASE_URL.replace(/\/$/, "") || "/" });
 }

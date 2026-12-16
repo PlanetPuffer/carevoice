@@ -3,6 +3,7 @@ import { useState } from "react";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { EmptyState } from "@/components/EmptyState";
 import { ErrorState } from "@/components/ErrorState";
+import { useFullAppOnly } from "@/components/FullAppOnly";
 import { PageHeader } from "@/components/PageHeader";
 import { RefreshNotice } from "@/components/RefreshNotice";
 import { Button } from "@/components/ui/button";
@@ -18,6 +19,7 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { ApiError } from "@/lib/api";
 import { plural } from "@/lib/format";
+import { capabilities } from "@/lib/runtime";
 import type { Template } from "@/lib/types";
 import { useDocumentTitle } from "@/lib/useDocumentTitle";
 import { TemplateEditorDialog, type EditorStart } from "./TemplateEditorDialog";
@@ -47,6 +49,9 @@ export function TemplatesPage() {
   const own = data?.filter((t) => !t.builtIn) ?? [];
   const builtIn = data?.filter((t) => t.builtIn) ?? [];
 
+  const fullAppOnly = useFullAppOnly();
+  const uploadAction = capabilities.templateImport ? { onClick: () => setUploading(true) } : fullAppOnly.props;
+
   return (
     <>
       <PageHeader
@@ -58,7 +63,7 @@ export function TemplatesPage() {
               <FilePlus2 aria-hidden="true" />
               Start from scratch
             </Button>
-            <Button onClick={() => setUploading(true)}>
+            <Button {...uploadAction}>
               <Upload aria-hidden="true" />
               Upload template
             </Button>
@@ -87,7 +92,7 @@ export function TemplatesPage() {
                   icon={LayoutTemplate}
                   message="Upload a form you already use, such as a Word or PDF intake sheet, and CareVoice turns its sections into a template."
                   action={
-                    <Button variant="secondary" size="sm" onClick={() => setUploading(true)}>
+                    <Button variant="secondary" size="sm" {...uploadAction}>
                       <Upload aria-hidden="true" />
                       Upload template
                     </Button>
@@ -109,6 +114,7 @@ export function TemplatesPage() {
       )}
 
       <TemplateUploadDialog open={uploading} onOpenChange={setUploading} />
+      {!capabilities.templateImport && fullAppOnly.explanation}
       {editor && <TemplateEditorDialog key={editor.key} start={editor.start} onClose={() => setEditor(null)} />}
       {viewing && (
         <TemplateDetailsDialog

@@ -65,6 +65,24 @@ npm test -- --run
 npm run build
 ```
 
+### GitHub Pages preview
+
+```sh
+npm run build:pages      # apps/web/dist-pages
+cd ../../e2e && npm run test:preview
+```
+
+The preview's fixtures in `src/preview/fixtures` come from the demo seed. After
+changing the seed, demo scenarios or anything the API returns for them,
+regenerate them and commit the result. The export adds a capture account and
+visits, so give it a fresh demo-mode stack of its own and remove it afterwards:
+
+```sh
+APP_PORT=8090 docker compose -p carevoice-fixtures up -d --build --wait
+APP_PORT=8090 node scripts/preview-fixtures/export.mjs   # or set CAREVOICE_URL
+docker compose -p carevoice-fixtures down -v
+```
+
 The UI is React, TypeScript, Tailwind and a few shadcn/ui components in
 `src/components/ui`. Colours, radius and fonts are CSS variables in
 `src/styles/index.css`. Pages live under `src/features`, one folder per area,

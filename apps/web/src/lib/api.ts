@@ -1,11 +1,13 @@
+import { storage } from "./runtime";
+import { transport } from "./transport";
 import type { ProblemDetail } from "./types";
 
 const TOKEN_KEY = "carevoice.token";
 
 export const tokenStore = {
-  get: () => localStorage.getItem(TOKEN_KEY),
-  set: (token: string) => localStorage.setItem(TOKEN_KEY, token),
-  clear: () => localStorage.removeItem(TOKEN_KEY),
+  get: () => storage.getItem(TOKEN_KEY),
+  set: (token: string) => storage.setItem(TOKEN_KEY, token),
+  clear: () => storage.removeItem(TOKEN_KEY),
 };
 
 export class ApiError extends Error {
@@ -24,7 +26,7 @@ export class ApiError extends Error {
   }
 }
 
-let onUnauthorized = () => window.location.assign("/login");
+let onUnauthorized = () => window.location.assign(`${import.meta.env.BASE_URL}login`);
 
 /** Lets the auth provider react to an expired session without a full page reload. */
 export function setUnauthorizedHandler(handler: () => void) {
@@ -65,21 +67,18 @@ function toApiError(status: number, statusText: string, contentType: string | nu
   );
 }
 
-async function request(path: string, init: ApiInit, accept: string): Promise<Response> {
-  const { json, headers, body, ...rest } = init;
+function authHeaders(headers: HeadersInit | undefined, accept: string) {
   const requestHeaders = new Headers(headers);
   requestHeaders.set("Accept", accept);
   const token = tokenStore.get();
   if (token) requestHeaders.set("Authorization", `Bearer ${token}`);
-  if (json !== undefined) requestHeaders.set("Content-Type", "application/json");
+  return { requestHeaders, token };
+}
 
+async function send(token: string | null, exchange: () => Promise<Response>): Promise<Response> {
   let response: Response;
   try {
-    response = await fetch(`/api${path}`, {
-      ...rest,
-      headers: requestHeaders,
-      body: json !== undefined ? JSON.stringify(json) : body,
-    });
+    response = await exchange();
   } catch {
     throw networkError();
   }
@@ -95,6 +94,16 @@ async function request(path: string, init: ApiInit, accept: string): Promise<Res
     throw error;
   }
   return response;
+}
+
+async function request(path: string, init: ApiInit, accept: string): Promise<Response> {
+  const { json, headers, body, ...rest } = init;
+  const { requestHeaders, token } = authHeaders(headers, accept);
+  if (json !== undefined) requestHeaders.set("Content-Type", "application/json");
+  const { fetch } = await transport;
+  return send(token, () =>
+    fetch(`/api${path}`, { ...rest, headers: requestHeaders, body: json !== undefined ? JSON.stringify(json) : body }),
+  );
 }
 
 export async function api<T>(path: string, init: ApiInit = {}): Promise<T> {
@@ -137,32 +146,15 @@ type UploadOptions = {
   onProgress?: (fraction: number) => void;
 };
 
-/** POSTs multipart form data. Uses XMLHttpRequest because fetch cannot report upload progress. */
-export function upload<T>(path: string, form: FormData, { onProgress }: UploadOptions = {}): Promise<T> {
-  return new Promise<T>((resolve, reject) => {
-    const xhr = new XMLHttpRequest();
-    xhr.open("POST", `/api${path}`);
-    xhr.setRequestHeader("Accept", JSON_ACCEPT);
-    const token = tokenStore.get();
-    if (token) xhr.setRequestHeader("Authorization", `Bearer ${token}`);
-
-    xhr.upload.onprogress = (event) => {
-      if (event.lengthComputable && event.total > 0) onProgress?.(event.loaded / event.total);
-    };
-    xhr.onerror = () => reject(networkError());
-    xhr.onload = () => {
-      if (xhr.status >= 200 && xhr.status < 300) {
-        try {
-          resolve((xhr.responseText ? JSON.parse(xhr.responseText) : undefined) as T);
-        } catch {
-          reject(new ApiError(xhr.status, "Unexpected response", "The server sent a response CareVoice could not read."));
-        }
-        return;
-      }
-      const error = toApiError(xhr.status, xhr.statusText, xhr.getResponseHeader("Content-Type"), xhr.responseText);
-      handleUnauthorized(xhr.status, token);
-      reject(error);
-    };
-    xhr.send(form);
-  });
+/** POSTs multipart form data, reporting upload progress. */
+export async function upload<T>(path: string, form: FormData, { onProgress }: UploadOptions = {}): Promise<T> {
+  const { requestHeaders, token } = authHeaders(undefined, JSON_ACCEPT);
+  const { upload: post } = await transport;
+  const response = await send(token, () => post(`/api${path}`, form, requestHeaders, onProgress));
+  const text = await response.text();
+  try {
+    return (text ? JSON.parse(text) : undefined) as T;
+  } catch {
+    throw new ApiError(response.status, "Unexpected response", "The server sent a response CareVoice could not read.");
+  }
 }

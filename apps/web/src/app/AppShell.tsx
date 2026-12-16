@@ -17,7 +17,7 @@ export function AppShell() {
   const wide = useMatches().some((match) => (match.handle as { wide?: boolean } | undefined)?.wide);
 
   return (
-    <div className="min-h-screen pl-[72px] lg:pl-64">
+    <div className="flex-1 pl-[72px] lg:pl-64">
       <a
         href="#main"
         className="sr-only z-50 rounded-md bg-card px-3 py-2 text-sm font-medium focus:not-sr-only focus:fixed focus:left-3 focus:top-3"

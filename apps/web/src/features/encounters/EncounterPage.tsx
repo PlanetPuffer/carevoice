@@ -14,10 +14,12 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { AudioUpload } from "@/features/recording/AudioUpload";
 import { Recorder } from "@/features/recording/Recorder";
 import { RecordingList } from "@/features/recording/RecordingList";
+import { SampleVisits } from "@/features/recording/SampleVisits";
 import { TranscriptView } from "@/features/transcripts/TranscriptView";
 import { parseUtteranceAnchor, revealUtterance, useRevealUtterance } from "@/features/transcripts/utteranceAnchor";
 import { ApiError } from "@/lib/api";
 import { clock, relativeDay, timeOfDay } from "@/lib/format";
+import { capabilities } from "@/lib/runtime";
 import type { EncounterDetail, EvidenceRef } from "@/lib/types";
 import { useDocumentTitle } from "@/lib/useDocumentTitle";
 import { EncounterReports } from "./EncounterReports";
@@ -70,7 +72,7 @@ export function EncounterPage() {
               or
               <span aria-hidden="true" className="h-px flex-1 bg-border" />
             </div>
-            <AudioUpload encounterId={data.id} />
+            {capabilities.transcription ? <AudioUpload encounterId={data.id} /> : <SampleVisits encounterId={data.id} />}
           </Card>
 
           <div className="grid grid-cols-1 gap-6">
@@ -182,7 +184,11 @@ function Transcripts({ encounter }: { encounter: EncounterDetail }) {
         ) : (
           <EmptyState
             icon={Mic}
-            message="No transcript yet. Record the conversation or upload audio, and it appears here with who said what."
+            message={
+              capabilities.transcription
+                ? "No transcript yet. Record the conversation or upload audio, and it appears here with who said what."
+                : "No transcript yet. Add a sample visit, and it appears here with who said what."
+            }
           />
         )
       ) : (
