@@ -103,3 +103,28 @@ with real citations into the transcript; other transcripts fall back to a
 keyword matcher. Template import uses a heading heuristic. When
 `CAREVOICE_SEED_DEMO=true` the API seeds three doctors with fictional patients,
 visits, recordings and a mix of draft and signed reports.
+
+## GitHub Pages preview
+
+`npm run build:pages` builds the web app in the `pages` Vite mode, served from
+`/carevoice/` with a `404.html` copy of the app so deep links survive a reload.
+The API client sends every request through one transport
+(`src/lib/transport.ts`). In this mode the transport answers from an in-browser
+backend in `src/preview` instead of the network; nothing else in the app knows
+the difference. That backend keeps the API's endpoints, status codes, problem
+responses and per-doctor scoping, holds its data in memory and mirrors it to
+`sessionStorage`, and waits a few hundred milliseconds per call (longer for
+report generation). Other builds never load it.
+
+Its data comes from the API itself: `scripts/preview-fixtures/export.mjs`
+signs in to a demo-mode stack as each demo doctor and saves what the API
+returns, plus four sample visits, each the demo audio with the transcript and
+the notes the demo filler wrote for every built-in template. Timestamps are
+stored relative to a fixed anchor and moved to the present when the preview
+loads. CI regenerates the fixtures against a fresh stack and fails if they
+changed.
+
+What needs the server is marked "Available in the full app" through
+`src/lib/capabilities.ts`: recording, audio upload, template import and
+export. "Use a sample visit" stands in for recording, and reports can only be
+filled from built-in templates.

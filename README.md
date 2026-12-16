@@ -1,3 +1,5 @@
+**[Live preview](https://planetpuffer.github.io/carevoice/)**: the app running in your browser on sample data, with no server behind it.
+
 <p align="center">
   <img src="apps/web/src/components/brand/logo.svg" alt="" width="64" height="64">
 </p>
