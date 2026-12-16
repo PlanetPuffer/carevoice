@@ -9,14 +9,14 @@ export function ProtectedRoute() {
 
   if (!ready) {
     return (
-      <div className="grid min-h-screen place-items-center" role="status" aria-label="Loading">
+      <div className="grid flex-1 place-items-center" role="status" aria-label="Loading">
         <Logo wordmark={false} size={40} className="animate-pulse" />
       </div>
     );
   }
   if (!doctor && sessionError) {
     return (
-      <div role="alert" className="grid min-h-screen place-items-center px-6">
+      <div role="alert" className="grid flex-1 place-items-center px-6">
         <div className="max-w-sm text-center">
           <Logo wordmark={false} size={40} />
           <h1 className="mt-6 font-display text-2xl font-medium">Could not reach CareVoice</h1>
