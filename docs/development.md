@@ -74,11 +74,13 @@ cd ../../e2e && npm run test:preview
 
 The preview's fixtures in `src/preview/fixtures` come from the demo seed. After
 changing the seed, demo scenarios or anything the API returns for them,
-regenerate them against a fresh demo-mode stack and commit the result:
+regenerate them and commit the result. The export adds a capture account and
+visits, so give it a fresh demo-mode stack of its own and remove it afterwards:
 
 ```sh
-docker compose up -d --build --wait
-node scripts/preview-fixtures/export.mjs   # CAREVOICE_URL defaults to http://localhost:$APP_PORT
+APP_PORT=8090 docker compose -p carevoice-fixtures up -d --build --wait
+APP_PORT=8090 node scripts/preview-fixtures/export.mjs   # or set CAREVOICE_URL
+docker compose -p carevoice-fixtures down -v
 ```
 
 The UI is React, TypeScript, Tailwind and a few shadcn/ui components in
