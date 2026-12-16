@@ -3,7 +3,8 @@ import { ChevronDown, Download, FileText, FileType2, Loader2 } from "lucide-reac
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { apiFile, ApiError } from "@/lib/api";
-import { capabilities, unavailable } from "@/lib/capabilities";
+import { useFullAppOnly } from "@/components/FullAppOnly";
+import { capabilities } from "@/lib/runtime";
 import { auditKey } from "./useReport";
 
 type Format = "pdf" | "docx";
@@ -22,6 +23,7 @@ function saveFile(blob: Blob, filename: string) {
 
 export function ExportMenu({ reportId }: { reportId: number }) {
   const queryClient = useQueryClient();
+  const fullAppOnly = useFullAppOnly();
   const download = useMutation({
     mutationFn: async (format: Format) => {
       const { blob, filename } = await apiFile(`/reports/${reportId}/export?format=${format}`);
@@ -32,10 +34,13 @@ export function ExportMenu({ reportId }: { reportId: number }) {
 
   if (!capabilities.export) {
     return (
-      <Button variant="secondary" {...unavailable}>
-        <Download aria-hidden="true" />
-        Export
-      </Button>
+      <>
+        <Button variant="secondary" {...fullAppOnly.props}>
+          <Download aria-hidden="true" />
+          Export
+        </Button>
+        {fullAppOnly.explanation}
+      </>
     );
   }
 

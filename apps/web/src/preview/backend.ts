@@ -69,6 +69,8 @@ const NO_SAMPLE_NOTE =
   "The preview fills reports from sample notes for the built-in templates. The full app fills any template.";
 const SIGNED = "This report is signed and can no longer be changed";
 const SIGNED_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
+// The API's default JWT lifetime (JWT_TTL_HOURS). It has no refresh, so a session ends with a 401 and a new sign-in.
+const SESSION_MS = 12 * 60 * 60 * 1000;
 
 // Validation, worded like the API's Bean Validation messages.
 type Errors = Record<string, string>;
@@ -156,7 +158,7 @@ export function createBackend(state: State, samples: Sample[], { now, save }: { 
 
   function fill(report: Pick<StoredReport, "fields" | "encounterId" | "templateId">) {
     const transcripts = readyTranscripts(report.encounterId);
-    if (transcripts.length === 0) throw new Problem(422, "Record or upload audio first");
+    if (transcripts.length === 0) throw new Problem(422, "Add a sample visit first");
     try {
       return fillFromSamples(samples, report.fields, transcripts, report.templateId);
     } catch (error) {
@@ -341,7 +343,7 @@ export function createBackend(state: State, samples: Sample[], { now, save }: { 
 
   async function signIn(doctor: StoredDoctor) {
     const token = randomToken();
-    state.sessions[token] = doctor.id;
+    state.sessions[token] = { doctorId: doctor.id, expiresAt: new Date(now() + SESSION_MS).toISOString() };
     return { token, doctor: doctorDto(doctor) };
   }
 
@@ -816,10 +818,11 @@ export function createBackend(state: State, samples: Sample[], { now, save }: { 
     if (method === "POST" && (path === "/auth/login" || path === "/auth/register")) {
       return authenticate(path, asBody(body));
     }
-    const doctorId = token ? state.sessions[token] : undefined;
-    if (doctorId === undefined || !state.doctors.some((d) => d.id === doctorId)) {
+    const session = token ? state.sessions[token] : undefined;
+    if (!session || session.expiresAt <= iso() || !state.doctors.some((d) => d.id === session.doctorId)) {
       throw new Problem(401, "Authentication is required");
     }
+    const { doctorId } = session;
     for (const route of compiled) {
       const match = route.method === method ? route.regex.exec(path) : null;
       if (match) {

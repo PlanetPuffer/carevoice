@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { api, ApiError } from "@/lib/api";
 import { relativeDay, timeOfDay } from "@/lib/format";
+import { capabilities, SAMPLE_NOTE } from "@/lib/runtime";
 import type { EncounterDetail, Report, Template } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -152,7 +153,13 @@ function CreateReport({ encounter }: { encounter: EncounterDetail }) {
           {generate.isPending ? "Generating report…" : "Generate report"}
         </Button>
         {!hasTranscript && (
-          <p className="mt-2 text-center text-[13px] text-muted">Record or upload audio first; the report is written from the transcript.</p>
+          <p className="mt-2 text-center text-[13px] text-muted">
+            {capabilities.transcription ? "Record or upload audio first" : "Add a sample visit first"}; the report is written
+            from the transcript.
+          </p>
+        )}
+        {hasTranscript && !capabilities.liveNotes && (
+          <p className="mt-2 text-center text-[13px] text-muted">{SAMPLE_NOTE}</p>
         )}
         {generate.isError && (
           <p role="alert" className="mt-3 rounded-md bg-warn-soft px-3 py-2.5 text-sm text-warn-ink">

@@ -15,6 +15,7 @@ import { useEncounter } from "@/features/encounters/useEncounter";
 import { sameUtterance } from "@/features/transcripts/utteranceAnchor";
 import { ApiError } from "@/lib/api";
 import { dateTime, plural } from "@/lib/format";
+import { capabilities, SAMPLE_NOTE } from "@/lib/runtime";
 import type { EvidenceRef, Report } from "@/lib/types";
 import { useDocumentTitle } from "@/lib/useDocumentTitle";
 import { useMediaQuery } from "@/lib/useMediaQuery";
@@ -243,6 +244,11 @@ function ReportEditor({ report }: { report: Report }) {
       />
 
       <div className="-mt-3 mb-6 grid gap-3 empty:hidden">
+        {!capabilities.liveNotes && (
+          <p role="note" className="rounded-lg border border-primary/15 bg-primary-soft px-4 py-3 text-sm text-ink">
+            {SAMPLE_NOTE}
+          </p>
+        )}
         {lockedNotice && locked && (
           <p role="alert" className="rounded-lg border border-warn/30 bg-warn-soft px-4 py-3 text-sm text-warn-ink">
             This report was signed elsewhere, so your last change was not saved.

@@ -1,12 +1,13 @@
+import { storage } from "./runtime";
 import { transport } from "./transport";
 import type { ProblemDetail } from "./types";
 
 const TOKEN_KEY = "carevoice.token";
 
 export const tokenStore = {
-  get: () => localStorage.getItem(TOKEN_KEY),
-  set: (token: string) => localStorage.setItem(TOKEN_KEY, token),
-  clear: () => localStorage.removeItem(TOKEN_KEY),
+  get: () => storage.getItem(TOKEN_KEY),
+  set: (token: string) => storage.setItem(TOKEN_KEY, token),
+  clear: () => storage.removeItem(TOKEN_KEY),
 };
 
 export class ApiError extends Error {

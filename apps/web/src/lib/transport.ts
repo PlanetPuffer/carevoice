@@ -1,3 +1,5 @@
+import { preview } from "./runtime";
+
 /** How the API client reaches the server. The GitHub Pages build swaps in an in-browser backend. */
 export type Transport = {
   /** Same contract as window.fetch. */
@@ -32,7 +34,7 @@ const browserTransport: Transport = {
     }),
 };
 
-export const transport: Promise<Transport> =
-  import.meta.env.MODE === "pages"
-    ? import("@/preview/transport").then((m) => m.previewTransport)
-    : Promise.resolve(browserTransport);
+// A promise, so the preview backend loads only in the build that uses it; the other builds resolve at once.
+export const transport: Promise<Transport> = preview
+  ? import("@/preview/transport").then((m) => m.previewTransport)
+  : Promise.resolve(browserTransport);

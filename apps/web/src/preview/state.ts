@@ -75,12 +75,14 @@ export type StoredAudit = {
   at: string;
 };
 
+export type Session = { doctorId: number; expiresAt: string };
+
 export type Table = "doctors" | "patients" | "encounters" | "recordings" | "transcripts" | "templates" | "reports" | "audit";
 
 export type State = {
   doctors: StoredDoctor[];
-  /** Signed-in tokens and their doctor. */
-  sessions: Record<string, number>;
+  /** Signed-in tokens, their doctor and when they stop working. */
+  sessions: Record<string, Session>;
   patients: StoredPatient[];
   encounters: StoredEncounter[];
   recordings: StoredRecording[];

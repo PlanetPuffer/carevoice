@@ -2,7 +2,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DEMO_DOCTORS, DEMO_PASSWORD } from "@/features/auth/demoDoctors";
 import type { Dashboard } from "@/lib/types";
 
+// The pages build, where the runtime picks session storage.
 async function loadTransport() {
+  vi.stubEnv("MODE", "pages");
   vi.resetModules();
   const { previewTransport } = await import("./transport");
   return async <T,>(url: string, init: RequestInit = {}) => {
@@ -29,6 +31,7 @@ describe("preview transport", () => {
   afterEach(() => {
     vi.useRealTimers();
     vi.restoreAllMocks();
+    vi.unstubAllEnvs();
   });
 
   it("moves the sample data so the latest visit is recent", async () => {

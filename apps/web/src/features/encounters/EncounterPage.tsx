@@ -18,8 +18,8 @@ import { SampleVisits } from "@/features/recording/SampleVisits";
 import { TranscriptView } from "@/features/transcripts/TranscriptView";
 import { parseUtteranceAnchor, revealUtterance, useRevealUtterance } from "@/features/transcripts/utteranceAnchor";
 import { ApiError } from "@/lib/api";
-import { capabilities } from "@/lib/capabilities";
 import { clock, relativeDay, timeOfDay } from "@/lib/format";
+import { capabilities } from "@/lib/runtime";
 import type { EncounterDetail, EvidenceRef } from "@/lib/types";
 import { useDocumentTitle } from "@/lib/useDocumentTitle";
 import { EncounterReports } from "./EncounterReports";
@@ -184,7 +184,11 @@ function Transcripts({ encounter }: { encounter: EncounterDetail }) {
         ) : (
           <EmptyState
             icon={Mic}
-            message="No transcript yet. Record the conversation or upload audio, and it appears here with who said what."
+            message={
+              capabilities.transcription
+                ? "No transcript yet. Record the conversation or upload audio, and it appears here with who said what."
+                : "No transcript yet. Add a sample visit, and it appears here with who said what."
+            }
           />
         )
       ) : (

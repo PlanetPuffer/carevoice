@@ -11,8 +11,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { ApiError } from "@/lib/api";
-import { capabilities } from "@/lib/capabilities";
 import { clock } from "@/lib/format";
+import { capabilities } from "@/lib/runtime";
 import { cn } from "@/lib/utils";
 import { extensionFor } from "./audioFiles";
 import { UploadProgress } from "./UploadProgress";

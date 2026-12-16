@@ -11,9 +11,10 @@ const CAPTURED_AT = Date.parse(seed.anchor) + 2 * 60 * 60 * 1000;
 
 function setup() {
   let saves = 0;
+  let clock = CAPTURED_AT;
   // Shifted by nothing, so the records keep the timestamps the fixtures hold.
   const state = createState(seed, Date.parse(seed.anchor));
-  const backend = createBackend(state, samples, { now: () => CAPTURED_AT, save: () => saves++ });
+  const backend = createBackend(state, samples, { now: () => clock, save: () => saves++ });
   const call = async (method: string, url: string, token: string | null, body?: unknown) => {
     const [path, query = ""] = url.split("?");
     const response = await backend.handle({ method, path, query: new URLSearchParams(query), token, body });
@@ -30,7 +31,8 @@ function setup() {
       del: (url: string) => call("DELETE", url, token),
     };
   };
-  return { state, call, signIn, saves: () => saves };
+  const wait = (ms: number) => (clock += ms);
+  return { state, call, signIn, wait, saves: () => saves };
 }
 
 const [avery, bilal] = DEMO_DOCTORS.map((d) => d.email);
@@ -82,6 +84,17 @@ describe("preview backend", () => {
     });
     expect((await call("GET", "/patients", null)).status).toBe(401);
     expect((await call("GET", "/patients", "made-up")).body.detail).toBe("Authentication is required");
+  });
+
+  it("ends a session after the API's 12-hour token lifetime", async () => {
+    const { signIn, wait } = setup();
+    const doctor = await signIn(avery);
+    wait(12 * 60 * 60 * 1000 - 1);
+    expect((await doctor.get("/me")).status).toBe(200);
+    wait(1);
+    const expired = await doctor.get("/me");
+    expect(expired.status).toBe(401);
+    expect(expired.body.detail).toBe("Authentication is required");
   });
 
   it("hides one doctor's records from another", async () => {
@@ -145,7 +158,7 @@ describe("preview backend", () => {
 
     const empty = await doctor.post(`/encounters/${visit.id}/reports`, { templateId: 1 });
     expect(empty.status).toBe(422);
-    expect(empty.body.detail).toBe("Record or upload audio first");
+    expect(empty.body.detail).toBe("Add a sample visit first");
 
     const sample = samples[0];
     const added = await doctor.post(`/encounters/${visit.id}/sample-visits`, { sampleId: sample.id });
