@@ -1,6 +1,30 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test as base, type Page } from "@playwright/test";
 
 const BANNER = "Preview: runs in your browser on sample data. Changes reset when you close the tab.";
+const SAMPLE_NOTE = "Sample note: the preview uses pre-written output. The full app generates it from the transcript.";
+
+// Every test also checks that the preview never wrote to localStorage, across reloads included.
+const test = base.extend<{ noLocalStorage: void }>({
+  noLocalStorage: [
+    async ({ page }, use) => {
+      const writes: string[] = [];
+      await page.exposeFunction("reportLocalStorageWrite", (key: string) => writes.push(key));
+      await page.addInitScript(() => {
+        const setItem = Storage.prototype.setItem;
+        Storage.prototype.setItem = function (key: string, value: string) {
+          if (this === window.localStorage) {
+            (window as unknown as { reportLocalStorageWrite: (key: string) => void }).reportLocalStorageWrite(key);
+          }
+          return setItem.call(this, key, value);
+        };
+      });
+      await use();
+      expect(writes, "localStorage writes").toEqual([]);
+      expect(await page.evaluate(() => localStorage.length)).toBe(0);
+    },
+    { auto: true },
+  ],
+});
 
 async function signInAs(page: Page, doctor: string) {
   await page.goto("login");
@@ -10,9 +34,15 @@ async function signInAs(page: Page, doctor: string) {
   await expect(page.getByRole("button", { name: "Sign out" })).toBeVisible();
 }
 
+// The SOAP draft on the dashboard's "Drafts awaiting sign-off" list; recent visits show the reason instead.
+const soapDraft = (page: Page) => page.getByRole("link", { name: /Maria Santos\s*SOAP/ });
+const stat = (page: Page, label: string) =>
+  page.getByText(label, { exact: true }).locator("xpath=../..").locator("p.tabular");
+
 test("a visitor clicks through a visit, its transcript and its note on sample data", async ({ page }) => {
   await signInAs(page, "Dr. Avery Chen");
-  await expect(page.getByRole("link", { name: /Maria Santos/ }).first()).toBeVisible();
+  await expect(soapDraft(page)).toBeVisible();
+  const signedThisWeek = Number(await stat(page, "Signed this week").textContent());
 
   await page.getByRole("link", { name: "Patients" }).first().click();
   await expect(page.getByRole("heading", { name: "Patients", level: 1 })).toBeVisible();
@@ -31,12 +61,22 @@ test("a visitor clicks through a visit, its transcript and its note on sample da
   await expect(transcript.getByText("Patient", { exact: true }).first()).toBeVisible();
   await page.getByLabel("Find in transcript").fill("inhaler");
   await expect(page.getByText(/^1 of \d+$/)).toBeVisible();
+  await page.getByLabel("Find in transcript").fill("");
+
+  const firstLine = transcript.locator("button[data-utterance]").first();
+  await expect(firstLine).toContainText("Doctor");
+  await page.getByRole("button", { name: "Swap speakers" }).click();
+  await expect(firstLine).toContainText("Patient");
+  await page.getByRole("button", { name: "Swap speakers" }).click();
+  await expect(firstLine).toContainText("Doctor");
+  await expect(page.getByText(SAMPLE_NOTE)).toBeVisible();
 
   await page.getByRole("button", { name: "Start recording" }).click();
   await expect(page.getByRole("status").filter({ hasText: "This preview runs on sample visits" })).toBeVisible();
 
   await page.getByRole("link", { name: /SOAP/ }).click();
   await expect(page.getByRole("heading", { name: "SOAP", level: 1 })).toBeVisible();
+  await expect(page.getByRole("note")).toHaveText(SAMPLE_NOTE);
   await page.getByRole("button", { name: /^Source 1 of/ }).first().click();
   await expect(page.locator("[data-utterance].ring-accent").first()).toBeVisible();
 
@@ -48,6 +88,7 @@ test("a visitor clicks through a visit, its transcript and its note on sample da
   const exportButton = page.getByRole("button", { name: "Export" });
   await expect(exportButton).toHaveAttribute("aria-disabled", "true");
   await expect(exportButton).toHaveAttribute("title", "Available in the full app");
+  await expect(exportButton).toHaveAccessibleDescription("Available in the full app");
 
   await page.getByRole("button", { name: "Sign report" }).click();
   const signDialog = page.getByRole("dialog", { name: "Sign this report?" });
@@ -66,9 +107,16 @@ test("a visitor clicks through a visit, its transcript and its note on sample da
   await expect(page.getByText("Two weeks of cough and wheeze, worse at night.")).toBeVisible();
   await expect(page.getByRole("status").filter({ hasText: /Signed by/ })).toBeVisible();
 
+  // Signing moves the note off the drafts list and into this week's count.
+  await page.getByRole("link", { name: "Dashboard" }).first().click();
+  await expect(page.getByText("Drafts awaiting sign-off")).toBeVisible();
+  await expect(soapDraft(page)).toHaveCount(0);
+  await expect(stat(page, "Signed this week")).toHaveText(String(signedThisWeek + 1));
+
   await page.getByRole("link", { name: "Templates" }).first().click();
   const upload = page.getByRole("button", { name: "Upload template" }).first();
   await expect(upload).toHaveAttribute("aria-disabled", "true");
+  await expect(upload).toHaveAccessibleDescription("Available in the full app");
   await upload.click({ force: true });
   await expect(page.getByRole("dialog")).toHaveCount(0);
 });
@@ -85,6 +133,7 @@ test("a sample visit becomes a transcript and an after-visit summary, and Reset 
   await visitDialog.getByLabel("Reason for visit").fill("Tiredness check");
   await visitDialog.getByRole("button", { name: "Start visit" }).click();
   await expect(page.getByRole("heading", { name: "Tiredness check" })).toBeVisible();
+  await expect(page.getByText("Add a sample visit first; the report is written from the transcript.")).toBeVisible();
 
   await page.getByRole("button", { name: /Tiredness, sleep and blood pressure/ }).click();
   await expect(page.getByRole("list", { name: /transcript/i })).toBeVisible({ timeout: 15_000 });
@@ -92,6 +141,7 @@ test("a sample visit becomes a transcript and an after-visit summary, and Reset 
   await page.getByRole("radiogroup", { name: "Template" }).getByText("Patient after-visit summary", { exact: true }).click();
   await page.getByRole("button", { name: "Generate report" }).click();
   await expect(page.getByRole("heading", { name: "Patient after-visit summary", level: 1 })).toBeVisible();
+  await expect(page.getByRole("note")).toHaveText(SAMPLE_NOTE);
 
   await page.getByRole("button", { name: "Reset" }).click();
   await expect(page.getByRole("button", { name: "Sign out" })).toBeVisible();
@@ -101,9 +151,47 @@ test("a sample visit becomes a transcript and an after-visit summary, and Reset 
   await expect(page.getByText("Tiredness check")).toHaveCount(0);
 });
 
-test("one doctor cannot open another doctor's patient", async ({ page }) => {
+test("each demo doctor sees only their own patients", async ({ page }) => {
+  await signInAs(page, "Dr. Avery Chen");
+  await page.getByRole("button", { name: "Sign out" }).click();
+
   await signInAs(page, "Dr. Bilal Rahman");
+  await page.getByRole("link", { name: "Patients" }).first().click();
+  await expect(page.getByRole("heading", { name: "Patients", level: 1 })).toBeVisible();
+  for (const name of ["Daniel Park", "Harriet Lowe", "Priya Nair"]) {
+    await expect(page.getByRole("link", { name: new RegExp(name) })).toBeVisible();
+  }
+  await expect(page.getByText("Maria Santos")).toHaveCount(0);
+
   await page.goto("patients/1");
   await expect(page.getByRole("heading", { name: "Nothing here" })).toBeVisible();
   await expect(page.getByText("Maria Santos")).toHaveCount(0);
+});
+
+test.describe("on a phone", () => {
+  test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+
+  test("a visitor reads a visit and its note without the page scrolling sideways", async ({ page }) => {
+    const fitsWidth = () =>
+      page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
+
+    await signInAs(page, "Dr. Avery Chen");
+    await expect(soapDraft(page)).toBeVisible();
+    expect(await fitsWidth()).toBe(true);
+    await page.getByRole("link", { name: "Patients" }).first().click();
+    await expect(page.getByRole("heading", { name: "Patients", level: 1 })).toBeVisible();
+    await page.getByRole("link", { name: /Maria Santos/ }).click();
+    await expect(page.getByRole("heading", { name: "Maria Santos" })).toBeVisible();
+    expect(await fitsWidth()).toBe(true);
+
+    await page.getByRole("link", { name: /Cough and wheezing for two weeks/ }).click();
+    await expect(page.getByRole("list", { name: /transcript/i })).toBeVisible();
+    expect(await fitsWidth()).toBe(true);
+
+    await page.getByRole("link", { name: /SOAP/ }).click();
+    await expect(page.getByRole("note")).toHaveText(SAMPLE_NOTE);
+    expect(await fitsWidth()).toBe(true);
+    await page.getByRole("button", { name: "Transcript", exact: true }).click();
+    await expect(page.getByRole("dialog").getByRole("list", { name: /transcript/i })).toBeVisible();
+  });
 });
