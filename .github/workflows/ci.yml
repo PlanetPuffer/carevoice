@@ -39,7 +39,12 @@ jobs:
           npm test -- --run
           npm run build
       - name: Keep the preview out of the normal build
-        run: "! grep -rl passwordSha256 apps/web/dist"
+        run: |
+          test -d apps/web/dist
+          if grep -rlE 'passwordSha256|carevoice\.preview\.v1' apps/web/dist; then
+            echo "The normal build contains the preview backend or its fixtures."
+            exit 1
+          fi
 
   preview:
     runs-on: ubuntu-latest
@@ -107,11 +112,6 @@ jobs:
           npm ci
           npx playwright install --with-deps chromium
           npm run typecheck
-      - name: Check the preview fixtures match the demo seed
-        run: |
-          set -a; . ./.env; set +a
-          node scripts/preview-fixtures/export.mjs
-          git diff --exit-code -- apps/web/src/preview/fixtures
       - name: Run end-to-end tests
         run: |
           set -a; . ./.env; set +a
@@ -126,6 +126,28 @@ jobs:
             e2e/playwright-report
             e2e/test-results
           retention-days: 7
+      - name: Logs on failure
+        if: failure()
+        run: docker compose logs
+
+  # A stack of its own, because the export adds a capture account and visits.
+  fixtures:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start the stack in demo mode
+        run: |
+          cp .env.example .env
+          docker compose up -d --build --wait --wait-timeout 300
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check the preview fixtures match the demo seed
+        run: |
+          set -a; . ./.env; set +a
+          node scripts/preview-fixtures/export.mjs
+          git diff --exit-code -- apps/web/src/preview/fixtures
       - name: Logs on failure
         if: failure()
         run: docker compose logs

@@ -5,8 +5,11 @@
 //   node scripts/preview-fixtures/export.mjs
 // CAREVOICE_URL (default http://localhost:$APP_PORT, or :8080) points at the stack.
 // Everything is read through the public API, signed in as each demo doctor, so the
-// fixtures are exactly what the API serves. Timestamps are moved so the latest seeded
-// one sits at ANCHOR; the preview moves ANCHOR to the moment it loads.
+// fixtures are exactly what the API serves. Timestamps are moved so the latest visit
+// starts at LATEST_VISIT; the preview moves ANCHOR to the moment it loads.
+//
+// Run it against a stack of its own (see docs/development.md): it registers a capture
+// account and adds visits, which other tests on the same stack would see.
 
 import { createHash } from "node:crypto";
 import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
@@ -19,6 +22,10 @@ const AUDIO_DIR = join(ROOT, "apps/api/src/main/resources/demo/audio");
 const DEMO_DOCTORS = join(ROOT, "apps/web/src/features/auth/demoDoctors.ts");
 const BASE = process.env.CAREVOICE_URL ?? `http://localhost:${process.env.APP_PORT ?? 8080}`;
 const ANCHOR = Date.parse("2026-01-01T12:00:00.000Z");
+// The seeder sets each visit start from its one clock read, so the shift does not depend on
+// any other instant the API stamps. The latest seeded report is written 31 minutes after
+// its visit starts, which puts it at ANCHOR.
+const LATEST_VISIT = Date.parse("2026-01-01T11:29:00.000Z");
 const SEARCH_TERMS = ["pain", "sleep", "breath"];
 // Signs in to capture the sample notes, so the demo doctors' records stay as seeded.
 const CAPTURE_ACCOUNT = {
@@ -203,13 +210,6 @@ async function exportSamples(seeds, audioFiles) {
   return samples;
 }
 
-function instants(value, found = []) {
-  if (typeof value === "string" && ISO_INSTANT.test(value)) found.push(Date.parse(value));
-  else if (Array.isArray(value)) value.forEach((v) => instants(v, found));
-  else if (value && typeof value === "object") Object.values(value).forEach((v) => instants(v, found));
-  return found;
-}
-
 function moveInstants(value, delta) {
   if (typeof value === "string" && ISO_INSTANT.test(value)) return new Date(Date.parse(value) + delta).toISOString();
   if (Array.isArray(value)) return value.map((v) => moveInstants(v, delta));
@@ -233,7 +233,7 @@ for (const account of await demoAccounts()) exported.push(await exportDoctor(acc
 const seeds = exported.map((e) => e.seed);
 const samples = await exportSamples(seeds, audioFiles);
 
-const delta = ANCHOR - Math.max(...instants(seeds));
+const delta = LATEST_VISIT - Math.max(...seeds.flatMap((s) => s.encounters.map((e) => Date.parse(e.startedAt))));
 await mkdir(OUT, { recursive: true });
 await write("seed.json", { anchor: new Date(ANCHOR).toISOString(), doctors: moveInstants(seeds, delta) });
 await write("samples.json", samples);
