@@ -6,8 +6,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-15
+
 ### Added
-- Live preview on GitHub Pages: the web app runs in the browser on sample data exported from the demo seed, with sign-in as the demo doctors, sample visits in place of recording, and changes and sign-in kept only until the tab closes. Notes are labelled as pre-written sample output. Recording, audio upload, template import and export are marked as available in the full app.
+- [Live preview](https://planetpuffer.github.io/carevoice/) on GitHub Pages: the web app runs in the browser on sample data exported from the demo seed, with sign-in as the demo doctors, sample visits in place of recording, and changes and sign-in kept only until the tab closes. Notes are labelled as pre-written sample output. Recording, audio upload, template import and export are marked as available in the full app.
 
 ### Fixed
 - The dashboard no longer scrolls sideways on narrow phone screens when a visit reason is long.
@@ -66,5 +68,6 @@ All notable changes to this project are documented here. The format follows
 - Web: the hackathon JavaScript client (`apps/web/client`), replaced by the new app.
 - Web: the unused Express sandbox server (`apps/web/server-sandbox`).
 
-[Unreleased]: https://github.com/PlanetPuffer/carevoice/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/PlanetPuffer/carevoice/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/PlanetPuffer/carevoice/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/PlanetPuffer/carevoice/releases/tag/v1.0.0
