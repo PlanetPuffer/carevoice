@@ -8,6 +8,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 - Web: a recording cut short by a microphone or browser failure, or by the microphone being disconnected, is no longer thrown away. What was captured is shown with how long it is, ready to upload or discard.
+- Web: a new page now opens at the top, and Back and Forward return to where you were on the earlier one.
 
 ## [1.1.0] - 2026-12-15
 

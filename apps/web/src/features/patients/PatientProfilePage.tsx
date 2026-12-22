@@ -52,7 +52,7 @@ export function PatientProfilePage() {
         }
         return merged;
       },
-      { replace: true },
+      { replace: true, preventScrollReset: true },
     );
   }
 

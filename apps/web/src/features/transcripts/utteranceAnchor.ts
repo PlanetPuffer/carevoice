@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { useLocation, useNavigationType } from "react-router-dom";
 import type { EvidenceRef } from "@/lib/types";
 
 /** The DOM id (and URL hash, without "#") of one transcript line: `u-<transcriptId>-<utteranceIndex>`. */
@@ -41,12 +42,18 @@ export function revealUtterance(ref: EvidenceRef, { focus = true, within = null 
   return true;
 }
 
-/** Reveals `ref` once its transcript has rendered (`ready`), and again whenever `ref` changes. */
+/**
+ * Reveals `ref` once its transcript has rendered (`ready`), and again whenever `ref` changes. Back and
+ * Forward are left alone, so the reader returns to where they were.
+ */
 export function useRevealUtterance(ref: EvidenceRef | null, ready: boolean) {
   const transcriptId = ref?.transcriptId;
   const utteranceIndex = ref?.utteranceIndex;
+  // A link opened directly is also a "POP", but it has no history key yet.
+  const { key } = useLocation();
+  const returning = useNavigationType() === "POP" && key !== "default";
   useEffect(() => {
-    if (!ready || transcriptId === undefined || utteranceIndex === undefined) return;
+    if (returning || !ready || transcriptId === undefined || utteranceIndex === undefined) return;
     revealUtterance({ transcriptId, utteranceIndex });
-  }, [ready, transcriptId, utteranceIndex]);
+  }, [returning, ready, transcriptId, utteranceIndex]);
 }
