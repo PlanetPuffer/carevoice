@@ -24,11 +24,10 @@ const BARS = 40;
 export function Recorder({ encounterId }: { encounterId: number }) {
   const recorder = useRecorder();
   const upload = useUploadRecording(encounterId);
-  const [take, setTake] = useState<Blob | null>(null);
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const [noMicrophone, setNoMicrophone] = useState(false);
   const [levels, setLevels] = useState<number[]>(() => Array(BARS).fill(0));
-  const { state, level, elapsedSec } = recorder;
+  const { state, take, level, elapsedSec } = recorder;
   const live = state === "recording" || state === "paused";
 
   useEffect(() => {
@@ -62,12 +61,7 @@ export function Recorder({ encounterId }: { encounterId: number }) {
     await recorder.start();
   }
 
-  async function stop() {
-    setTake(await recorder.stop());
-  }
-
   function discard() {
-    setTake(null);
     setConfirmDiscard(false);
     upload.reset();
     recorder.reset();
@@ -77,7 +71,7 @@ export function Recorder({ encounterId }: { encounterId: number }) {
     if (!take) return;
     const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-");
     upload.mutate(
-      { file: take, filename: `visit-${stamp}.${extensionFor(take.type)}` },
+      { file: take.blob, filename: `visit-${stamp}.${extensionFor(take.blob.type)}` },
       { onSuccess: discard },
     );
   }
@@ -181,7 +175,7 @@ export function Recorder({ encounterId }: { encounterId: number }) {
                 Resume
               </Button>
             )}
-            <Button onClick={stop}>
+            <Button onClick={recorder.stop}>
               <Square aria-hidden="true" className="fill-current" />
               Stop
             </Button>
@@ -195,6 +189,13 @@ export function Recorder({ encounterId }: { encounterId: number }) {
             <p className="text-sm font-medium text-ink">Recording ready</p>
             <p className="tabular text-sm text-muted">{clock(elapsedSec)}</p>
           </div>
+
+          {take.early && (
+            <p role="alert" className="mt-3 rounded-md bg-warn-soft px-3 py-2.5 text-sm text-warn-ink">
+              The recording stopped early, because the microphone or browser failed. The {clock(elapsedSec)} recorded
+              before that is kept.
+            </p>
+          )}
 
           {upload.isPending ? (
             <UploadProgress progress={upload.progress} className="mt-4" />

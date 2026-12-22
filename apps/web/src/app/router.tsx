@@ -7,40 +7,46 @@ import { PatientProfilePage } from "@/features/patients/PatientProfilePage";
 import { PatientsPage } from "@/features/patients/PatientsPage";
 import { AppShell } from "./AppShell";
 import { NotFoundPage } from "./NotFoundPage";
+import { RootLayout } from "./RootLayout";
 import { RouteErrorPage } from "./RouteErrorPage";
 import { GuestOnly, ProtectedRoute } from "./ProtectedRoute";
 
 export const routes: RouteObject[] = [
   {
-    element: <GuestOnly />,
-    children: [
-      { path: "/login", element: <LoginPage /> },
-      { path: "/register", element: <RegisterPage /> },
-    ],
-  },
-  {
-    element: <ProtectedRoute />,
+    element: <RootLayout />,
     children: [
       {
-        element: <AppShell />,
+        element: <GuestOnly />,
         children: [
-          { path: "/", element: <DashboardPage /> },
-          { path: "/patients", element: <PatientsPage /> },
-          { path: "/patients/:id", element: <PatientProfilePage /> },
-          { path: "/encounters/:id", element: <EncounterPage /> },
-          // The editor and template screens are the heaviest, so they load on first visit.
+          { path: "/login", element: <LoginPage /> },
+          { path: "/register", element: <RegisterPage /> },
+        ],
+      },
+      {
+        element: <ProtectedRoute />,
+        children: [
           {
-            path: "/reports/:id",
-            handle: { wide: true },
-            errorElement: <RouteErrorPage />,
-            lazy: () => import("@/features/reports/ReportEditorPage").then((m) => ({ Component: m.ReportEditorPage })),
+            element: <AppShell />,
+            children: [
+              { path: "/", element: <DashboardPage /> },
+              { path: "/patients", element: <PatientsPage /> },
+              { path: "/patients/:id", element: <PatientProfilePage /> },
+              { path: "/encounters/:id", element: <EncounterPage /> },
+              // The editor and template screens are the heaviest, so they load on first visit.
+              {
+                path: "/reports/:id",
+                handle: { wide: true },
+                errorElement: <RouteErrorPage />,
+                lazy: () => import("@/features/reports/ReportEditorPage").then((m) => ({ Component: m.ReportEditorPage })),
+              },
+              {
+                path: "/templates",
+                errorElement: <RouteErrorPage />,
+                lazy: () => import("@/features/templates/TemplatesPage").then((m) => ({ Component: m.TemplatesPage })),
+              },
+              { path: "*", element: <NotFoundPage /> },
+            ],
           },
-          {
-            path: "/templates",
-            errorElement: <RouteErrorPage />,
-            lazy: () => import("@/features/templates/TemplatesPage").then((m) => ({ Component: m.TemplatesPage })),
-          },
-          { path: "*", element: <NotFoundPage /> },
         ],
       },
     ],
