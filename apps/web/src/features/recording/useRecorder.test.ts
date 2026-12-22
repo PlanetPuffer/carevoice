@@ -1,6 +1,6 @@
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { FakeMediaRecorder, stopTrack, stream, stubMicrophone } from "@/test/media";
+import { FakeMediaRecorder, stopTrack, stream, stubMicrophone, track } from "@/test/media";
 import { useRecorder } from "./useRecorder";
 
 beforeEach(() => {
@@ -9,8 +9,16 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.useRealTimers();
   stopTrack.mockClear();
 });
+
+async function startRecording() {
+  stubMicrophone(() => Promise.resolve(stream));
+  const hook = renderHook(() => useRecorder());
+  await act(() => hook.result.current.start());
+  return { ...hook, recorder: FakeMediaRecorder.last! };
+}
 
 describe("useRecorder", () => {
   it("moves through recording, paused and stopped, and returns the audio", async () => {
@@ -27,13 +35,11 @@ describe("useRecorder", () => {
     act(() => result.current.resume());
     expect(result.current.state).toBe("recording");
 
-    let blob: Blob | undefined;
-    await act(async () => {
-      blob = await result.current.stop();
-    });
+    await act(async () => result.current.stop());
     expect(result.current.state).toBe("stopped");
-    expect(blob?.type).toBe("audio/webm");
-    expect(blob?.size).toBeGreaterThan(0);
+    expect(result.current.take?.early).toBe(false);
+    expect(result.current.take?.blob.type).toBe("audio/webm");
+    expect(result.current.take?.blob.size).toBeGreaterThan(0);
     expect(stopTrack).toHaveBeenCalled();
 
     act(() => result.current.reset());
@@ -112,35 +118,97 @@ describe("useRecorder", () => {
     expect(stopTrack).not.toHaveBeenCalled();
   });
 
-  it("reports a recorder failure and releases the microphone", async () => {
-    stubMicrophone(() => Promise.resolve(stream));
-    const { result } = renderHook(() => useRecorder());
-    await act(() => result.current.start());
+  const bothChunks = "chunk".length + "audio".length;
 
-    act(() => FakeMediaRecorder.last!.fail());
+  it.each(["recording", "paused"])("keeps the audio when the recorder fails while %s", async (when) => {
+    const { result, recorder } = await startRecording();
+    act(() => recorder.emit());
+    if (when === "paused") act(() => result.current.pause());
 
-    expect(result.current.state).toBe("idle");
-    expect(result.current.error).toMatch(/Recording stopped/);
+    await act(async () => recorder.fail());
+
+    expect(result.current.state).toBe("stopped");
+    expect(result.current.take?.early).toBe(true);
+    expect(result.current.take?.blob.size).toBe(bothChunks);
+    expect(result.current.error).toBeNull();
     expect(stopTrack).toHaveBeenCalled();
   });
 
-  it("still returns the audio when the recorder fails while stopping", async () => {
-    stubMicrophone(() => Promise.resolve(stream));
-    const { result } = renderHook(() => useRecorder());
-    await act(() => result.current.start());
-    const recorder = FakeMediaRecorder.last!;
-    recorder.stop = function () {
-      this.ondataavailable?.({ data: new Blob(["partial"], { type: this.mimeType }) });
-      this.fail();
-    };
+  it("keeps the audio when the recorder fails while stopping", async () => {
+    const { result, recorder } = await startRecording();
+    act(() => recorder.emit());
 
-    let blob: Blob | undefined;
     await act(async () => {
-      blob = await result.current.stop();
+      result.current.stop();
+      recorder.onerror?.(new Event("error"));
     });
 
-    expect(blob?.size).toBeGreaterThan(0);
-    expect(result.current.error).toMatch(/Recording stopped/);
+    expect(result.current.take?.early).toBe(true);
+    expect(result.current.take?.blob.size).toBe(bothChunks);
+  });
+
+  it("keeps the last data when the recorder fails before the first chunk", async () => {
+    const { result, recorder } = await startRecording();
+
+    await act(async () => recorder.fail());
+
+    expect(result.current.take?.blob.size).toBe("audio".length);
+  });
+
+  it("says so and stays idle when a failure leaves nothing captured", async () => {
+    const { result, recorder } = await startRecording();
+    recorder.finalChunk = "";
+
+    await act(async () => recorder.fail());
+
+    expect(result.current.state).toBe("idle");
+    expect(result.current.take).toBeNull();
+    expect(result.current.error).toMatch(/Recording stopped because/);
+    expect(stopTrack).toHaveBeenCalled();
+  });
+
+  it("keeps the audio when a failing recorder never sends its stop event", async () => {
+    const { result, recorder } = await startRecording();
+    act(() => recorder.emit());
+    vi.useFakeTimers();
+
+    act(() => recorder.onerror?.(new Event("error")));
+    act(() => vi.runOnlyPendingTimers());
+
+    expect(result.current.take?.early).toBe(true);
+    expect(result.current.take?.blob.size).toBe("chunk".length);
+  });
+
+  // Chromium leaves the recorder running on silence when its track ends; other browsers stop it.
+  it.each(["leaves the recorder running", "stops the recorder"])(
+    "keeps the audio when the microphone goes away and the browser %s",
+    async (browser) => {
+      const { result, recorder } = await startRecording();
+      act(() => recorder.emit());
+
+      await act(async () => {
+        if (browser === "stops the recorder") recorder.stop();
+        track.onended?.();
+      });
+
+      expect(result.current.state).toBe("stopped");
+      expect(result.current.take?.early).toBe(true);
+      expect(result.current.take?.blob.size).toBe(bothChunks);
+    },
+  );
+
+  it("drops a failing recording when the page goes away", async () => {
+    const { result, recorder, unmount } = await startRecording();
+    vi.useFakeTimers();
+    act(() => recorder.onerror?.(new Event("error")));
+
+    unmount();
+    expect(vi.getTimerCount()).toBe(0);
+
+    expect(recorder.onstop).toBeNull();
+    expect(recorder.ondataavailable).toBeNull();
+    expect(track.onended).toBeNull();
+    expect(result.current.take).toBeNull();
   });
 
   it("discards a live recording on reset", async () => {

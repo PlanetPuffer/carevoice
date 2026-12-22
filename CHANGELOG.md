@@ -6,6 +6,9 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+- Web: a recording cut short by a microphone or browser failure, or by the microphone being disconnected, is no longer thrown away. What was captured is shown with how long it is, ready to upload or discard.
+
 ## [1.1.0] - 2026-12-15
 
 ### Added

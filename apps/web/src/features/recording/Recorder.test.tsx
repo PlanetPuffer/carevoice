@@ -1,4 +1,4 @@
-import { screen, waitFor } from "@testing-library/react";
+import { act, screen, waitFor } from "@testing-library/react";
 import { Link } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { READY_RECORDING } from "@/test/fixtures";
@@ -87,6 +87,27 @@ describe("Recorder", () => {
     await user.click(screen.getByRole("button", { name: "Discard" }));
 
     expect(screen.getByRole("button", { name: "Start recording" })).toBeInTheDocument();
+  });
+
+  it("keeps a recording that stopped early and uploads it only when asked", async () => {
+    const fetch = mockFetch({
+      ...signIn(),
+      "POST /api/encounters/8/recordings": () => json({ ...READY_RECORDING, status: "PROCESSING" }, 202),
+    });
+    const { user } = renderRecorder();
+    const uploads = () => fetch.mock.calls.filter(([, init]) => init?.method === "POST");
+
+    await user.click(screen.getByRole("button", { name: "Start recording" }));
+    await screen.findByRole("button", { name: "Stop" });
+    await act(async () => FakeMediaRecorder.last!.fail());
+
+    expect(screen.getByRole("alert")).toHaveTextContent(/stopped early.*0:00/);
+    expect(uploads()).toHaveLength(0);
+    expect(unloadIsBlocked()).toBe(true);
+    await user.click(screen.getByRole("button", { name: "Upload & transcribe" }));
+
+    await waitFor(() => expect(screen.getByRole("button", { name: "Start recording" })).toBeInTheDocument());
+    expect(uploads()).toHaveLength(1);
   });
 
   it("explains a blocked microphone", async () => {

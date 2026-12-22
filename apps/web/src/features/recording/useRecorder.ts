@@ -2,6 +2,14 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 export type RecorderState = "idle" | "recording" | "paused" | "stopped";
 
+/** A finished recording. `early` means it ended without the doctor pressing Stop, or the recorder failed. */
+export type Take = { blob: Blob; early: boolean };
+
+const FAILED = "Recording stopped because the microphone or browser failed. Upload a file instead, or try again.";
+
+// The stop event carries the last audio, so a failing recorder gets this long to send it.
+const STOP_EVENT_WAIT_MS = 1000;
+
 // The API accepts webm, ogg and mp4 audio; Safari can only record mp4.
 const PREFERRED_TYPES = ["audio/webm;codecs=opus", "audio/webm", "audio/ogg;codecs=opus", "audio/mp4"];
 
@@ -33,8 +41,9 @@ type Session = {
   /** Milliseconds recorded before the current segment. */
   banked: number;
   segmentStart: number | null;
-  /** Set by stop(); settled by whichever of onstop or onerror comes first. */
-  settle: ((blob: Blob) => void) | null;
+  stopRequested: boolean;
+  failed: boolean;
+  stopEventTimeout: ReturnType<typeof setTimeout> | undefined;
 };
 
 function takeOf(s: Session) {
@@ -42,14 +51,14 @@ function takeOf(s: Session) {
   return new Blob(s.chunks, { type });
 }
 
-function settle(s: Session) {
-  const resolve = s.settle;
-  s.settle = null;
-  resolve?.(takeOf(s));
-}
-
 function elapsedMs(s: Session) {
   return s.banked + (s.segmentStart === null ? 0 : performance.now() - s.segmentStart);
+}
+
+/** Stops the clock at the time recorded so far. */
+function freezeClock(s: Session) {
+  s.banked = elapsedMs(s);
+  s.segmentStart = null;
 }
 
 export function useRecorder() {
@@ -57,6 +66,7 @@ export function useRecorder() {
   const [elapsedSec, setElapsedSec] = useState(0);
   const [level, setLevel] = useState(0);
   const [error, setError] = useState<string | null>(null);
+  const [take, setTake] = useState<Take | null>(null);
   const session = useRef<Session | null>(null);
 
   const mounted = useRef(true);
@@ -67,11 +77,33 @@ export function useRecorder() {
     if (!s) return;
     session.current = null;
     clearInterval(s.timer);
+    clearTimeout(s.stopEventTimeout);
     cancelAnimationFrame(s.frame);
-    s.stream.getTracks().forEach((track) => track.stop());
+    s.stream.getTracks().forEach((track) => {
+      track.onended = null;
+      track.stop();
+    });
     void s.audio?.close().catch(() => {});
     setLevel(0);
   }, []);
+
+  /** Turns what a session captured into the take, however the recording ended. */
+  const finish = useCallback(
+    (s: Session) => {
+      if (session.current !== s) return;
+      freezeClock(s);
+      teardown();
+      if (s.chunks.length === 0) {
+        setError(FAILED);
+        setState("idle");
+        return;
+      }
+      setElapsedSec(Math.floor(s.banked / 1000));
+      setTake({ blob: takeOf(s), early: s.failed || !s.stopRequested });
+      setState("stopped");
+    },
+    [teardown],
+  );
 
   /** Stops any live session and throws its audio away. */
   const discard = useCallback(() => {
@@ -138,21 +170,27 @@ export function useRecorder() {
       timer: setInterval(() => setElapsedSec(Math.floor(elapsedMs(s) / 1000)), 250),
       banked: 0,
       segmentStart: performance.now(),
-      settle: null,
+      stopRequested: false,
+      failed: false,
+      stopEventTimeout: undefined,
     };
     session.current = s;
     recorder.ondataavailable = (event) => {
       if (event.data.size > 0) s.chunks.push(event.data);
     };
-    recorder.onstop = () => settle(s);
+    recorder.onstop = () => finish(s);
     recorder.onerror = () => {
-      setError("Recording stopped because the microphone or browser failed. Upload a file instead, or try again.");
-      const stopping = s.settle !== null;
-      settle(s);
-      if (session.current !== s) return;
-      teardown();
-      if (!stopping) setState("idle");
+      s.failed = true;
+      freezeClock(s);
+      s.stopEventTimeout = setTimeout(() => finish(s), STOP_EVENT_WAIT_MS);
     };
+    // Unplugged or permission withdrawn. Some browsers keep recording silence, so stop it here.
+    stream.getTracks().forEach((track) => {
+      track.onended = () => {
+        freezeClock(s);
+        if (recorder.state !== "inactive") recorder.stop();
+      };
+    });
 
     // The level meter is a nicety; recording works without Web Audio.
     try {
@@ -177,14 +215,13 @@ export function useRecorder() {
     recorder.start(1000);
     setElapsedSec(0);
     setState("recording");
-  }, [teardown]);
+  }, [finish]);
 
   const pause = useCallback(() => {
     const s = session.current;
     if (!s || s.recorder.state !== "recording") return;
     s.recorder.pause();
-    s.banked = elapsedMs(s);
-    s.segmentStart = null;
+    freezeClock(s);
     setElapsedSec(Math.floor(s.banked / 1000));
     setLevel(0);
     setState("paused");
@@ -200,22 +237,20 @@ export function useRecorder() {
 
   const stop = useCallback(() => {
     const s = session.current;
-    if (!s) return Promise.reject(new Error("Not recording"));
-    return new Promise<Blob>((resolve) => {
-      s.settle = resolve;
-      setElapsedSec(Math.floor(elapsedMs(s) / 1000));
-      s.recorder.stop();
-      teardown();
-      setState("stopped");
-    });
-  }, [teardown]);
+    if (!s) return;
+    s.stopRequested = true;
+    freezeClock(s);
+    // Already inactive when it ended by itself and the stop event is still on its way.
+    if (s.recorder.state !== "inactive") s.recorder.stop();
+  }, []);
 
   const reset = useCallback(() => {
     discard();
+    setTake(null);
     setElapsedSec(0);
     setError(null);
     setState("idle");
   }, [discard]);
 
-  return { state, start, pause, resume, stop, reset, elapsedSec, level, error };
+  return { state, take, start, pause, resume, stop, reset, elapsedSec, level, error };
 }
