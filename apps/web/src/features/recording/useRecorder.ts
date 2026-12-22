@@ -6,6 +6,7 @@ export type RecorderState = "idle" | "recording" | "paused" | "stopped";
 export type Take = { blob: Blob; early: boolean };
 
 const FAILED = "Recording stopped because the microphone or browser failed. Upload a file instead, or try again.";
+const NOTHING_RECORDED = "Nothing was recorded. Try again, or upload a file instead.";
 
 // The stop event carries the last audio, so a failing recorder gets this long to send it.
 const STOP_EVENT_WAIT_MS = 1000;
@@ -93,13 +94,14 @@ export function useRecorder() {
       if (session.current !== s) return;
       freezeClock(s);
       teardown();
+      const early = s.failed || !s.stopRequested;
       if (s.chunks.length === 0) {
-        setError(FAILED);
+        setError(early ? FAILED : NOTHING_RECORDED);
         setState("idle");
         return;
       }
       setElapsedSec(Math.floor(s.banked / 1000));
-      setTake({ blob: takeOf(s), early: s.failed || !s.stopRequested });
+      setTake({ blob: takeOf(s), early });
       setState("stopped");
     },
     [teardown],

@@ -197,6 +197,34 @@ describe("useRecorder", () => {
     },
   );
 
+  it.each([
+    ["fails", (recorder: FakeMediaRecorder) => recorder.fail()],
+    ["loses its microphone", () => track.onended?.()],
+  ])("times a recording that %s up to that moment, not to its stop event", async (_, interrupt) => {
+    let now = 0;
+    const clock = vi.spyOn(performance, "now").mockImplementation(() => now);
+    const { result, recorder } = await startRecording();
+
+    await act(async () => {
+      now = 5_000;
+      interrupt(recorder);
+      now = 9_000;
+    });
+
+    expect(result.current.elapsedSec).toBe(5);
+    clock.mockRestore();
+  });
+
+  it("says nothing was recorded when Stop captures nothing", async () => {
+    const { result, recorder } = await startRecording();
+    recorder.finalChunk = "";
+
+    await act(async () => result.current.stop());
+
+    expect(result.current.state).toBe("idle");
+    expect(result.current.error).toMatch(/^Nothing was recorded/);
+  });
+
   it("drops a failing recording when the page goes away", async () => {
     const { result, recorder, unmount } = await startRecording();
     vi.useFakeTimers();
