@@ -170,6 +170,8 @@ test("each demo doctor sees only their own patients", async ({ page }) => {
 
 test.describe("in a short window", () => {
   test.use({ viewport: { width: 1280, height: 420 } });
+  // Jumps to a line are then instant, so no scroll is still running when a test moves the page.
+  test.beforeEach(({ page }) => page.emulateMedia({ reducedMotion: "reduce" }));
 
   test("new pages open at the top, and Back and Forward return to where the reader was", async ({ page }) => {
     const scrollY = () => page.evaluate(() => Math.round(window.scrollY));
@@ -223,9 +225,54 @@ test.describe("in a short window", () => {
     await page.goBack();
     await expect(line).toBeAttached();
     await expect.poll(scrollY).toBe(0);
-    // A smooth jump to the line would start after the restore.
+    // A jump to the line would come after the restore.
     await page.waitForTimeout(1000);
     expect(await scrollY()).toBe(0);
+  });
+
+  test("a linked transcript line is jumped to on opening and reloading, but not on Back", async ({ page }) => {
+    const scrollY = () => page.evaluate(() => Math.round(window.scrollY));
+    const line = page.locator("[data-utterance].ring-accent");
+    const toTemplates = async () => {
+      await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Templates" }).click();
+      await expect(page.getByRole("heading", { name: "Templates", level: 1 })).toBeVisible();
+    };
+    // Back to the linked page leaves the reader at the top, where they were. A jump would come late.
+    const backStaysAtTop = async () => {
+      await page.goBack();
+      await expect(line).toBeAttached();
+      await page.waitForTimeout(1000);
+      expect(await scrollY()).toBe(0);
+    };
+
+    await signInAs(page, "Dr. Avery Chen");
+    await page.getByRole("link", { name: "Patients" }).first().click();
+    await expect(page.getByRole("heading", { name: "Patients", level: 1 })).toBeVisible();
+    await page.getByRole("link", { name: /Maria Santos/ }).click();
+    await page.getByRole("tab", { name: "Search transcripts" }).click();
+    await page.getByRole("tabpanel").getByLabel("Search transcripts").fill("wheez");
+    await page.getByRole("list", { name: "Matches" }).getByRole("link").last().click();
+    await expect(line).toBeInViewport();
+    const linked = page.url();
+
+    await page.reload();
+    await expect(line).toBeInViewport();
+    await expect(line).toBeFocused();
+
+    // The same after a reload elsewhere, when going Back to the linked page.
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await toTemplates();
+    await page.reload();
+    await expect(page.getByRole("heading", { name: "Templates", level: 1 })).toBeVisible();
+    await backStaysAtTop();
+
+    // And for a link opened directly.
+    await page.goto(linked);
+    await expect(line).toBeInViewport();
+    await expect(line).toBeFocused();
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await toTemplates();
+    await backStaysAtTop();
   });
 });
 
